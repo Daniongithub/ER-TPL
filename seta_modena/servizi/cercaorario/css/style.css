@@ -282,14 +282,6 @@ img {
         height: auto;
     }
 
-    nav ul:last-child li {
-        margin-right: 20px;
-    }
-
-    nav ul li {
-        margin-right: 8px;
-    }
-
     #notizie-container {
         display: block;
     }
