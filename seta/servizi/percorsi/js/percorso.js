@@ -49,7 +49,6 @@ function caricadati() {
 
                     fullscreenA.href = baseURL + "/routemap/" + shortId;
                     fullscreenA.textContent = "Espandi a tutto schermo";
-                    fullscreenA.className = "biancosott"
 
                     mapContainer.appendChild(fullscreenA);
                 } else {

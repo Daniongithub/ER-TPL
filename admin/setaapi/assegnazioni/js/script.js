@@ -319,7 +319,8 @@ async function initSearchVehicleTable() {
         for (const stop of [
             { name: 'MODENA AUTOSTAZIONE', title: 'Autostazione' },
             { name: 'STAZIONE FS', title: 'Stazione FS' },
-            { name: 'GARIBALDI', title: 'Largo Garibaldi' }
+            { name: 'GARIBALDI', title: 'Largo Garibaldi' },
+            { name: 'RISORGIMENTO', title: 'Risorgimento' }
         ]) {
             appendSearchCard(quickStops, stop.title, '', function () {
                 renderCorsie(stop.name);
@@ -371,7 +372,7 @@ function searchStops() {
         return;
     }
     const filtered = allresults.filter(function (stop) {
-        return stop.name.toLowerCase().includes(term);
+        return stop.name.toLowerCase().includes(term) || stop.code.toLowerCase().includes(term);
     });
     filtered.sort(function (first, second) {
         return first.name.toLowerCase().indexOf(term) - second.name.toLowerCase().indexOf(term);
@@ -674,6 +675,18 @@ const QUICK_STOPS = {
             "title": "Corsie 5, 6, 7",
             "description": "Linee: 392, 393"
         }
+    ],
+    "RISORGIMENTO": [
+        {
+            "code": "MO20",
+            "title": "Direzione via Giardini",
+            "description": ""
+        },
+        {
+            "code": "MO4",
+            "title": "Direzione Autostazione",
+            "description": ""
+        },
     ]
 };
 

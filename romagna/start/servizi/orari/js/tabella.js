@@ -163,6 +163,8 @@ function renderTimetable() {
         cell.textContent = trip.line;
         if (trip.destination) cell.append(document.createElement('br'), trip.destination);
         if (trip.shapeId) cell.append(document.createElement('br'), `(${trip.shapeId})`);
+        cell.className = "cursor-pointer";
+        cell.setAttribute('onclick', 'window.location.href="/romagna/start/servizi/percorsi/percorso.html?basin=' + basin + "&routeId=" + routeCode + "&shapeId=" + trip.shapeId + '"');
         header.appendChild(cell);
     }
 
