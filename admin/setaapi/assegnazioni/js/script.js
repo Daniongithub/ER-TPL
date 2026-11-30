@@ -475,9 +475,6 @@ function renderArrTable(data) {
         }
         appendCell(row, service.arrival_time + delay);
         const vehicleCell = appendCell(row, service.vehicle);
-        if (service.has_AEP) {
-            vehicleCell.classList.add('bus-card-green');
-        }
         if (service.state === 'realtime' && service.vehicle) {
             const link = document.createElement('a');
             link.className = 'text-body text-decoration-none d-block';

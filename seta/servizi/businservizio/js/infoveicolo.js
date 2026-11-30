@@ -19,7 +19,6 @@ const numero_span = document.getElementById('numero-span');
 numero_span.textContent = id;
 
 function caricadati() {
-    var item = [];
     getApiUrl().then(url => {
         fetch(url + "/vehicleinfo/" + id)
             .then(response => {
@@ -27,11 +26,9 @@ function caricadati() {
                 if (!response.ok && httpcode != 404) throw new Error("Errore di risposta nel caricamento dei dati, probabilmente il server API è offline.");
                 if (httpcode == 404) {
                     container.innerHTML = "<strong>Il veicolo non è operativo o non comunica dati.</strong>";
+                    throw new Error("Vehicle not found");
                 }
                 return response.json();
-            })
-            .then(data => {
-                item = data;
             })
             .then(data => {
                 container.innerHTML = '';
@@ -41,133 +38,124 @@ function caricadati() {
                 // Intestazione
                 const thead = document.createElement('thead');
                 thead.innerHTML = `
-                <tr>
-                    <th class="linea" colspan="2" style="text-align:center;">Informazioni veicolo:</th>
-                </tr>
-            `;
+                    <tr>
+                        <th class="linea" colspan="2" style="text-align:center;">Informazioni veicolo:</th>
+                    </tr>
+                `;
                 table.appendChild(thead);
 
                 // Corpo tabella
                 const tbody = document.createElement('tbody');
                 var tr = document.createElement('tr');
                 tr.innerHTML = `
-            <tr>
-                <td class="uguale">Linea:</td>
-                <td class="uguale">${item.line}</td>
-            </tr>
-        `;
+                    <tr>
+                        <td class="uguale">Linea:</td>
+                        <td class="uguale">${data.line}</td>
+                    </tr>
+                `;
                 tbody.appendChild(tr);
                 tr = document.createElement('tr');
                 tr.innerHTML = `
-            <tr>
-                <td>Direzione:</td>
-                <td>${item.destination}</td>
-            </tr>
-        `;
+                    <tr>
+                        <td>Direzione:</td>
+                        <td>${data.destination}</td>
+                    </tr>
+                `;
                 tr.className = "even"
                 tbody.appendChild(tr);
                 tr = document.createElement('tr');
                 tr.innerHTML = `
-            <tr>
-                <td>Tipo linea:</td>
-                <td>${item.line_type}</td>
-            </tr>
-        `;
+                    <tr>
+                        <td>Tipo linea:</td>
+                        <td>${data.line_type}</td>
+                    </tr>
+                `;
                 tbody.appendChild(tr);
                 //Ritardo col +
-                if (item.delay > 0) {
-                    item.delay = "+" + item.delay;
+                if (data.delay > 0) {
+                    data.delay = "+" + data.delay;
                 }
                 tr = document.createElement('tr');
                 tr.innerHTML = `
-            <tr>
-                <td>Ritardo/Anticipo: (+/-)</td>
-                <td>${item.delay}</td>
-            </tr>
-        `;
-                tr.className = "even"
-                tbody.appendChild(tr);
-                tr = document.createElement('tr');
-                if (item.has_AEP) {
-                    tr.innerHTML = `
-                <tr>
-                    <td class="bus-card-green">Numero mezzo:</td>
-                    <td class="bus-card-green">${item.vehicle}</td>
-                </tr>
-            `;
-                } else {
-                    tr.innerHTML = `
-                <tr>
-                    <td>Numero mezzo:</td>
-                    <td>${item.vehicle}</td>
-                </tr>
-            `;
-                }
-                tbody.appendChild(tr);
-                tr = document.createElement('tr');
-                tr.innerHTML = `
-            <tr>
-                <td>Modello:</td>
-                <td>${item.model}</td>
-            </tr>
-        `;
+                    <tr>
+                        <td>Ritardo/Anticipo: (+/-)</td>
+                        <td>${data.delay}</td>
+                    </tr>
+                `;
                 tr.className = "even"
                 tbody.appendChild(tr);
                 tr = document.createElement('tr');
                 tr.innerHTML = `
-            <tr>
-                <td>Targa:</td>
-                <td>${item.plate_num}</td>
-            </tr>
-        `;
+                    <tr>
+                        <td>Numero mezzo:</td>
+                        <td>${data.vehicle}</td>
+                    </tr>
+                `;
+                tbody.appendChild(tr);
+                tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <tr>
+                        <td>Modello:</td>
+                        <td>${data.model}</td>
+                    </tr>
+                `;
+                tr.className = "even"
+                tbody.appendChild(tr);
+                tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <tr>
+                        <td>Targa:</td>
+                        <td>${data.plate_num}</td>
+                    </tr>
+                `;
                 tbody.appendChild(tr);
                 //Si o no pedana
-                if (item.ramp == 1) {
-                    item.ramp = "Sì";
+                if (data.ramp == 1) {
+                    data.ramp = "Sì";
                 } else {
-                    item.ramp = "No";
+                    data.ramp = "No";
                 }
                 tr = document.createElement('tr');
                 tr.innerHTML = `
-            <tr>
-                <td>Pedana?:</td>
-                <td>${item.ramp}</td>
-            </tr>
-        `;
+                    <tr>
+                        <td>Pedana?:</td>
+                        <td>${data.ramp}</td>
+                    </tr>
+                `;
                 tr.className = "even"
                 tbody.appendChild(tr);
                 tr = document.createElement('tr');
                 tr.innerHTML = `
-            <tr>
-                <td>Prossima fermata:</td>
-                <td><a href="/seta/servizi/cercaorario/fermata.html?code=${item.stop_code}" class="bianco">${item.next_stop}</a></td>
-            </tr>
-        `;
+                    <tr>
+                        <td>Prossima fermata:</td>
+                        <td><a href="/seta/servizi/cercaorario/fermata.html?code=${data.stop_code}" class="bianco">${data.next_stop}</a></td>
+                    </tr>
+                `;
                 tbody.appendChild(tr);
                 tr = document.createElement('tr');
                 tr.innerHTML = `
-            <tr>
-                <td>Tabella oraria N°:</td>
-                <td>${item.vehicle_table}</td>
-            </tr>
-        `;
+                    <tr>
+                        <td>Tabella oraria N°:</td>
+                        <td>${data.vehicle_table}</td>
+                    </tr>
+                `;
                 tr.className = "even"
                 tbody.appendChild(tr);
                 tr = document.createElement('tr');
                 tr.innerHTML = `
-            <tr>
-                <td>Codice percorso:</td>
-                <td><a href="/seta/servizi/percorsi/percorso.html?routecode=${item.route_code}&routenum=${item.official_service}" class="bianco">${item.route_code}</a></td>
-            </tr>
-        `;
+                    <tr>
+                        <td>Codice percorso:</td>
+                        <td><a href="/seta/servizi/percorsi/percorso.html?routecode=${data.route_code}&routenum=${data.official_service}" class="bianco">${data.route_code}</a></td>
+                    </tr>
+                `;
                 tbody.appendChild(tr);
                 tr = document.createElement('tr');
                 tr.innerHTML = `
-            <tr>
-                <td>Codice corsa:</td>
-                <td><a href="/seta/servizi/percorsi/prossimefermate.html?journeycode=${item.journey_code}" class="bianco">${item.journey_code}</a></td>
-            </tr>
-        `;
+                    <tr>
+                        <td>Codice corsa:</td>
+                        <td><a href="/seta/servizi/percorsi/prossimefermate.html?journeycode=${data.journey_code}" class="bianco">${data.journey_code}</a></td>
+                    </tr>
+                `;
                 tr.className = "even"
                 tbody.appendChild(tr);
                 //Colore sfondo conta passeggeri (NON FUNZIONA LATO SETA)
@@ -209,29 +197,26 @@ function caricadati() {
                 */
                 tr = document.createElement('tr');
                 tr.innerHTML = `
-            <tr>
-                <td>Numero posti totali (in piedi + sedili):</td>
-                <td>${item.total_room}</td>
-            </tr>
-        `;
+                    <tr>
+                        <td>Numero posti totali (in piedi + sedili):</td>
+                        <td>${data.total_room}</td>
+                    </tr>
+                `;
                 tbody.appendChild(tr);
                 tr = document.createElement('tr');
                 tr.innerHTML = `
-            <tr>
-                <td>Posizione:</td>
-                <td><a href="https://wimb.setaweb.it/qm/index.html?id=${item.vehicle}">GPS</a></td>
-            </tr>
-        `;
+                    <tr>
+                        <td>Posizione:</td>
+                        <td><a href="https://wimb.setaweb.it/qm/index.html?id=${data.vehicle}">GPS</a></td>
+                    </tr>
+                `;
                 tr.className = "even"
                 tbody.appendChild(tr);
                 //ERRORS
-                if (item == undefined) {
-
-                } else {
+                if (data == undefined) {} else {
                     table.appendChild(tbody);
                     container.appendChild(table);
                 }
-
             })
             .catch(err => {
                 console.error('Errore nel caricamento dati:', err);
@@ -240,8 +225,13 @@ function caricadati() {
                 if (httpcode >= "300") {
                     document.getElementById('tabella-container').textContent = "Impossibile raggiungere l'API. (Codice HTTP:" + httpcode + ")";
                     return;
-                } if (err.message == "NetworkError when attempting to fetch resource.") {
+                } 
+                if (err.message == "NetworkError when attempting to fetch resource.") {
                     document.getElementById('tabella-container').textContent = "Impossibile raggiungere l'API.";
+                    return;
+                }
+                if (err.message == "Vehicle not found") {
+                    //Errore già gestito sopra
                     return;
                 }
                 document.getElementById('tabella-container').textContent = 'Errore nella sintassi dei dati ricevuti.';
@@ -254,5 +244,5 @@ if (id == "" || id == undefined) {
 } else {
     caricadati();
 
-    setInterval(caricadati, 60000);
+    setInterval(caricadati, 30000);
 }

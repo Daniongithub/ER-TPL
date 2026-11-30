@@ -4,7 +4,7 @@ window.MezziAPI = (() => {
         provincia: 'basin', matricola: 'number', targa: 'plate_num', modello: 'model',
         short_model: 'short_model', settore: 'sector', path_html: 'path_html',
         page_link: 'page_link', photo_path: 'photo_path', stato: 'status',
-        pedana: 'ramp', has_aep: 'has_aep', updated_at: 'updated_at'
+        pedana: 'ramp', updated_at: 'updated_at'
     });
     const companies = ['START', 'METE', 'SETA', 'TPER'];
 

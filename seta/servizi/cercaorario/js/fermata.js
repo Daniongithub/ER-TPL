@@ -154,31 +154,16 @@ function caricadati() {
                         <td>${arrival.arrival_time}${arrival.delay}</td>
                     `;
 
-                    //AEP specification
                     if (arrival.state == "realtime") {
-                        if (arrival.has_AEP == true) {
-                            tr.innerHTML += `
-                                <td class="bus-card-green cursor-pointer" onclick="window.location.href='https://wimb.setaweb.it/qm/index.html?id=${arrival.vehicle}'">${arrival.vehicle}</a></td>
-                                <td>${posizione}</td>
-                            `;
-                        } else {
-                            tr.innerHTML += `
-                                <td class="cursor-pointer" onclick="window.location.href='https://wimb.setaweb.it/qm/index.html?id=${arrival.vehicle}'">${arrival.vehicle}</a></td>
-                                <td>${posizione}</td>
-                            `;
-                        }
+                        tr.innerHTML += `
+                            <td class="cursor-pointer" onclick="window.location.href='https://wimb.setaweb.it/qm/index.html?id=${arrival.vehicle}'">${arrival.vehicle}</a></td>
+                            <td>${posizione}</td>
+                        `;
                     } else if (arrival.state == "planned known vehicle") {
-                        if (arrival.has_AEP == true) {
-                            tr.innerHTML += `
-                                <td class="bus-card-green cursor-pointer">${arrival.vehicle}</a></td>
-                                <td></td>
-                            `;
-                        } else {
-                            tr.innerHTML += `
-                                <td>${arrival.vehicle}</a></td>
-                                <td></td>
-                            `;
-                        }
+                        tr.innerHTML += `
+                            <td>${arrival.vehicle}</a></td>
+                            <td></td>
+                        `;
                     } else {
                         tr.innerHTML += `
                             <td></td>

@@ -183,15 +183,9 @@ function renderElement(tbody, element, idx) {
             <td>${element.destination}</td>
         `;
     }
-    if (element.has_AEP) {
-        tr.innerHTML += `
-            <td class="bus-card-green cursor-pointer" onclick="window.location.href='/seta/servizi/businservizio/infoveicolo.html?id=${element.vehicle}'">${element.vehicle}</td>
-        `;
-    } else {
-        tr.innerHTML += `
-            <td class="cursor-pointer" onclick="window.location.href='/seta/servizi/businservizio/infoveicolo.html?id=${element.vehicle}'">${element.vehicle}</td>
-        `;
-    }
+    tr.innerHTML += `
+        <td class="cursor-pointer" onclick="window.location.href='/seta/servizi/businservizio/infoveicolo.html?id=${element.vehicle}'">${element.vehicle}</td>
+    `;
     tr.innerHTML += `
         <td>${element.model}</td>
         <td>${posizione}</td>
