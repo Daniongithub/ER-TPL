@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SETA Modena - Orario fermata</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="shortcut icon" href="https://www.setaweb.it/images/favicon/android-icon-192x192.png">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,200;0,300;0,400;0,600;0,700;0,900;1,200;1,300;1,400;1,600;1,700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <nav style="display: flex;">
+            <ul>
+                <li><a href="/seta/servizi/cercaorario/index.html">Torna indietro</a></li>
+            </ul>
+            <ul style="flex:1;justify-content: right;">
+                <li><a href="">Aggiorna</a></li>
+            </ul>
+        </nav>
+    </header>
+    <h2>Informazioni fermata "<span id="fermata-span"></span>"</h2>
+    <nav id="corsie-nav"></nav>
+    <div id="tabella-container">Caricamento dati...</div>
+    <p>Il ritardo viene espresso rispetto all'orario previsto. Quello indicato, se disponibile, è l'orario di arrivo in tempo reale.</p>
+    <p>Se la corsa è in tempo reale è possibile cliccare sul numero del mezzo per vedere la sua posizione sulla mappa.</p>
+    <p>Se una corsa viene visualizzata in rosso, vuol dire che ci sono problemi sulla linea. Cliccare sul numero linea o sulla destinazione per vedere le notizie.</p>
+    <footer>
+        <div>
+			<p>Copyright (C) 2025-2026 ER-TPL Team - code by Il Dani & SetaModenaFanpage <a href="https://github.com/Leocraft1/SetaAPI" target="_blank">Codice Sorgente</a> - I loghi SETA Spa sono marchi registrati e sono inseriti in questo sito solo a scopo di illustrazione e riferimento.</p>
+		</div>
+    </footer>
+    <script src="js/fermata.js"></script>
+</body>
+</html>

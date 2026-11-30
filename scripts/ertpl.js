@@ -37,7 +37,7 @@
                 const path = img.dataset.path;
                 if (!path) return;
 
-                let isLeo = document.location.href.includes("/seta_modena/");
+                let isLeo = document.location.href.includes("/seta/modena/");
                 const link = img.closest("a");
                 const isMenu = img.classList.contains("bus");
                 const forceCrop = img.dataset.crop === "true";

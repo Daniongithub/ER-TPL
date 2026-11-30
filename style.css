@@ -161,11 +161,6 @@ nav {
     flex-shrink: 0;
 }
 
-nav.index {
-    display: flex;
-    min-height: 46px;
-}
-
 nav ul li:not(:last-child) {
     margin-right: 24px;
 }
