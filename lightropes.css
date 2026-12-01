@@ -1,9 +1,9 @@
 /*Lucine di Natale*/
 .lightrope {
-	text-align: center;
 	white-space: nowrap;
 	overflow: hidden;
 	position: absolute;
+	left: 0;
 	z-index: 1;
 	margin: -15px 0 0 0;
 	padding: 0;
@@ -70,54 +70,54 @@
 }
 
 .lightrope li:first-child {
-	margin-left: -40px;
+	margin-left: 10px;
 }
 
 @keyframes flash-1 {
 	0%, 100% {
 		background: blue;
-		box-shadow: 0px 4.66667px 24px 3px blue;
+		box-shadow: 0px 4.66667px 20px 3px blue;
 	}
 
 	50% {
 		background: rgba(0, 0, 255, 0.3);
-		box-shadow: 0px 4.66667px 24px 3px #282828;
+		box-shadow: 0px 4.66667px 20px 3px #282828;
 	}
 }
 
 @keyframes flash-2 {
 	0%, 100% {
 		background: yellow;
-		box-shadow: 0px 4.66667px 24px 3px yellow;
+		box-shadow: 0px 4.66667px 20px 3px yellow;
 	}
 
 	50% {
 		background: rgba(255, 255, 0, 0.3);
-		box-shadow: 0px 4.66667px 24px 3px #282828;
+		box-shadow: 0px 4.66667px 20px 3px #282828;
 	}
 }
 
 @keyframes flash-3 {
 	0%, 100% {
 		background: red;
-		box-shadow: 0px 4.66667px 24px 3px red;
+		box-shadow: 0px 4.66667px 20px 3px red;
 	}
 
 	50% {
 		background: rgba(255, 0, 0, 0.3);
-		box-shadow: 0px 4.66667px 24px 3px #282828;
+		box-shadow: 0px 4.66667px 20px 3px #282828;
 	}
 }
 
 @keyframes flash-4 {
 	0%, 100% {
 		background: rgb(0, 255, 0);
-		box-shadow: 0px 4.66667px 24px 3px rgb(0, 255, 0);
+		box-shadow: 0px 4.66667px 20px 3px rgb(0, 255, 0);
 	}
 
 	50% {
 		background: rgba(0, 255, 0, 0.3);
-		box-shadow: 0px 4.66667px 24px 3px #282828;
+		box-shadow: 0px 4.66667px 20px 3px #282828;
 	}
 }
 /*
