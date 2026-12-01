@@ -1,5 +1,6 @@
 /*Lucine di Natale*/
 .lightrope {
+	text-align: center;
 	white-space: nowrap;
 	overflow: hidden;
 	position: absolute;
@@ -70,7 +71,7 @@
 }
 
 .lightrope li:first-child {
-	margin-left: 10px;
+	margin-left: 14px;
 }
 
 @keyframes flash-1 {
