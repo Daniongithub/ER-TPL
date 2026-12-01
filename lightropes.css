@@ -71,7 +71,7 @@
 }
 
 .lightrope li:first-child {
-	margin-left: 14px;
+	margin-left: -40px;
 }
 
 @keyframes flash-1 {
