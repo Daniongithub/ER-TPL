@@ -25,11 +25,21 @@ if (dateInput.value == "") {
     dateInput.valueAsDate = new Date();
 }
 //Always set min and max to GTFS expiry
-dateInput.setAttribute("min", )
-
-dateInput.addEventListener('change', function (event) {
-    console.log(event.target.value)
-})
+getApiUrl().then(url =>
+    fetch(url + "/static/jsoninfo")
+        .then(response => {
+            if (!response.ok) throw new Error("Errore nel caricamento dei dati.");
+            return response.json();
+        })
+        .then(data => {
+            data.forEach(element => {
+                if (element.basin == basin) {
+                    dateInput.setAttribute("min", element.valid_from);
+                    dateInput.setAttribute("max", element.valid_to);
+                }
+            })
+        })
+)
 
 let activeRequest;
 let trips = [];
@@ -40,8 +50,10 @@ async function fetchJson(url, signal) {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();
 }
-
+var currentDirection;
 async function loadTimetable(direction, date) {
+    //Saves for date selection
+    currentDirection = direction;
     activeRequest?.abort();
     activeRequest = new AbortController();
     const { signal } = activeRequest;
@@ -58,7 +70,7 @@ async function loadTimetable(direction, date) {
 
     try {
         const url = await getApiUrl();
-        const path = [basin, routeCode, direction].map(encodeURIComponent).join('/');
+        const path = [basin, routeCode, direction, date].map(encodeURIComponent).join('/');
         const data = await fetchJson(`${url}/timetable/${path}`, signal);
         lineLabel.textContent = data.line;
         if (signal.aborted) return;
@@ -80,7 +92,7 @@ async function loadTimetable(direction, date) {
             };
         });
         if (trips.length === 0) {
-            tableContainer.textContent = 'Non sono previste corse oggi per questa direzione.';
+            tableContainer.textContent = 'Non sono previste corse per questa direzione.';
             return;
         }
 
@@ -210,8 +222,9 @@ if (!['RA', 'FC', 'RN'].includes(basin) || !routeCode) {
     tableContainer.textContent = 'Seleziona un bacino e una linea.';
 } else {
     for (const button of directionButtons) {
-        button.addEventListener('click', () => loadTimetable(button.dataset.direction, button));
+        button.addEventListener('click', () => loadTimetable(button.dataset.direction, dateInput.value));
     }
+    dateInput.addEventListener('change', () => loadTimetable(currentDirection, dateInput.value));
     filterSelect.addEventListener('change', renderTimetable);
-    loadTimetable('0');
+    loadTimetable('0', dateInput.value);
 }
