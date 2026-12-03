@@ -1,5 +1,12 @@
 const API_ENDPOINT = 'https://ertpl-ha.cfw.serverissimo.com/start';
 
+async function getApiUrl() {
+    const res = await fetch(API_ENDPOINT);
+    const cfg = await res.json();
+    if (cfg.status !== "ok") return null;
+    return cfg.url;
+}
+
 const params = new URLSearchParams(window.location.search);
 const basin = params.get('basin');
 const routeCode = params.get('routecode');
@@ -8,9 +15,21 @@ const lineLabel = document.getElementById('linea-span');
 const directionContainer = document.getElementById('as-di-container');
 const directionButtons = directionContainer.querySelectorAll('button');
 const filterContainer = document.getElementById('filter-container');
+const dateInput = document.getElementById('date-input');
 const filterSelect = document.getElementById('filter-select');
 const tableContainer = document.getElementById('table-container');
 const infoContainer = document.getElementById('info-container');
+
+//Fills date with today date if not already set
+if (dateInput.value == "") {
+    dateInput.valueAsDate = new Date();
+}
+//Always set min and max to GTFS expiry
+dateInput.setAttribute("min", )
+
+dateInput.addEventListener('change', function (event) {
+    console.log(event.target.value)
+})
 
 let activeRequest;
 let trips = [];
@@ -22,7 +41,7 @@ async function fetchJson(url, signal) {
     return response.json();
 }
 
-async function loadTimetable(direction) {
+async function loadTimetable(direction, date) {
     activeRequest?.abort();
     activeRequest = new AbortController();
     const { signal } = activeRequest;
@@ -38,11 +57,9 @@ async function loadTimetable(direction) {
     tableContainer.textContent = 'Caricamento in corso...';
 
     try {
-        const config = await fetchJson(API_ENDPOINT, signal);
-        if (config.status !== 'ok' || !config.url) throw new Error('API START non disponibile');
-
+        const url = await getApiUrl();
         const path = [basin, routeCode, direction].map(encodeURIComponent).join('/');
-        const data = await fetchJson(`${config.url.replace(/\/+$/, '')}/timetable/${path}`, signal);
+        const data = await fetchJson(`${url}/timetable/${path}`, signal);
         lineLabel.textContent = data.line;
         if (signal.aborted) return;
         if (!Array.isArray(data.trips) || !Array.isArray(data.stops)) {
@@ -193,7 +210,7 @@ if (!['RA', 'FC', 'RN'].includes(basin) || !routeCode) {
     tableContainer.textContent = 'Seleziona un bacino e una linea.';
 } else {
     for (const button of directionButtons) {
-        button.addEventListener('click', () => loadTimetable(button.dataset.direction));
+        button.addEventListener('click', () => loadTimetable(button.dataset.direction, button));
     }
     filterSelect.addEventListener('change', renderTimetable);
     loadTimetable('0');
