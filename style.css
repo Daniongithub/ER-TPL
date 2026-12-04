@@ -121,7 +121,16 @@ div.footer p {
     margin-top: 15px;
 }
 
-div.riga {
+div.site-news-head {
+    margin-top: 8px;
+    margin-bottom: 26px;
+}
+
+div.site-news-head h1, div.site-news-head p {
+    margin: 0;
+}
+
+div.site-news-box {
     flex: 1;
     min-width: 0;
     border: 1px solid #525252;
@@ -130,6 +139,26 @@ div.riga {
     box-sizing: border-box;
     overflow-wrap: break-word;
     word-wrap: break-word;
+}
+
+div.site-news-box .title-container {
+    display: flex;
+    justify-content: center;
+}
+
+div.site-news-box .title-container h2 {
+    margin-top: -32px;
+    margin-bottom: 0px;
+    background-color: #343434;
+    border: 2px solid #444;
+    border-radius: 8px;
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+div.site-news-box p {
+    margin-top: 18px;
+    margin-bottom: 6px;
 }
 
 header {
@@ -372,7 +401,7 @@ table.image-table a {
     justify-content: space-between;
     gap: 20px;
     margin: 20px;
-    margin-top: 8px;
+    margin-top: 26px;
 }
 
 /* News seta */
