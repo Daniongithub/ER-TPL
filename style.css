@@ -30,7 +30,7 @@ a.novita {
     color: rgb(0, 255, 0);
 }
 
-a.bianco{
+a.bianco {
     color: white;
     text-decoration: none;
 }
@@ -40,58 +40,76 @@ a.biancosott {
 }
 
 /*PULSANTI CON <a>*/
+/*PULSANTE GENERICO*/
+
+a.button {
+    position: relative;
+    display: inline-flex;
+
+    margin: 0 9px 1rem;
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: 2px solid rgba(255, 255, 255, 0.20);
+
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.1;
+    text-decoration: none;
+    cursor: pointer;
+
+    color: var(--btn-color);
+    background-color: var(--btn-bg);
+    box-shadow:
+        0 5px 0 var(--btn-shadow);
+
+    transition:
+        transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+a.button:active {
+    transform: translateY(4px);
+    box-shadow:
+        0 1px 0 var(--btn-shadow);
+}
+
 /*COLORI BUTTON*/
 
 a.blue.button {
-    color: white;
-    background-color: blue;
-    box-shadow: 0 5px 0 darkblue;
+    --btn-color: white;
+    --btn-bg: blue;
+    --btn-shadow: darkblue;
 }
 
 a.green.button {
-    color: white;
-    background-color: rgb(0, 160, 0);
-    box-shadow: 0 5px 0 darkgreen;
+    --btn-color: white;
+    --btn-bg: rgb(0, 160, 0);
+    --btn-shadow: darkgreen;
 }
 
 a.red.button {
-    color: white;
-    background-color: rgb(200, 0, 0);
-    box-shadow: 0 5px 0 darkred;
+    --btn-color: white;
+    --btn-bg: rgb(200, 0, 0);
+    --btn-shadow: darkred;
 }
 
 a.yellow.button {
-    color: black;
-    background-color: rgb(255, 255, 0);
-    box-shadow: 0 5px 0 darkgoldenrod;
+    --btn-color: black;
+    --btn-bg: rgb(255, 255, 0);
+    --btn-shadow: darkgoldenrod;
 }
 
 a.wip.button {
-    color: black;
+    --btn-color: black;
+    --btn-bg: #ffc107;
+    --btn-shadow: #8b2e00;
+    border-color: rgba(0, 0, 0, 0.12);
     background-image: repeating-linear-gradient(-45deg,
             #ffc107 0px,
             #ffc107 25px,
             #d14600 25px,
             #d14600 50px);
-    box-shadow: 0 5px 0 #8b2e00;
-}
-
-/*PULSANTE GENERICO*/
-
-a.button {
-    display: inline-block;
-    text-decoration: none;
-    font-size: 18px;
-    width: auto;
-    margin-bottom: 1rem;
-    margin-left: 10px;
-    margin-right: 10px;
-    padding: 10px 20px;
-    font-weight: 700;
-    letter-spacing: .1px;
-    white-space: wrap;
-    border-radius: 8px;
-    cursor: pointer;
+    background-size: 70.71px 70.71px;
 }
 
 a.button:active {
@@ -126,7 +144,8 @@ div.site-news-head {
     margin-bottom: 26px;
 }
 
-div.site-news-head h1, div.site-news-head p {
+div.site-news-head h1,
+div.site-news-head p {
     margin: 0;
 }
 
@@ -339,16 +358,6 @@ td.sott a {
 a.rossosott {
     color: red;
     text-decoration: underline;
-}
-
-.nospazio {
-    margin-top: 0px;
-    margin-bottom: 0px;
-}
-
-.piccolospazio {
-    margin-top: 5px;
-    margin-bottom: 5px;
 }
 
 h2 {
