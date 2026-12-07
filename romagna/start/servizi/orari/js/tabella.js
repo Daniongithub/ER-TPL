@@ -50,7 +50,6 @@ getApiUrl().then(url =>
         })
         .then(data => {
             const a = document.createElement('a');
-            a.className = 'styled-btn';
             a.href = encodeURI(data.pdf_link);
             a.textContent = 'Libretto PDF ufficiale';
             librettoContainer.appendChild(a);
