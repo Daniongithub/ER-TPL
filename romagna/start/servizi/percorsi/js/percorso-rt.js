@@ -1,4 +1,4 @@
-const API_ENDPOINT = "https://ertpl-ha.cfw.serverissimo.com/seta";
+const API_ENDPOINT = "https://ertpl-ha.cfw.serverissimo.com/start";
 
 async function getApiUrl() {
     const res = await fetch(API_ENDPOINT);
@@ -8,16 +8,27 @@ async function getApiUrl() {
 }
 
 const params = new URLSearchParams(window.location.search);
-const id = params.get('journeycode');
+const id = params.get('tripId');
 const codiceSpan = document.getElementById('codice-span');
 const ritSpan = document.getElementById('ritardo-span');
 
-//Displays route code
+//SSE
+let backend = null;
+function connectBackend(url) {
+    if (typeof EventSource === 'undefined') return;
+    const eventsUrl = url + '/events';
+    if (backend?.url === eventsUrl) return;
+    backend?.close();
+    backend = new EventSource(eventsUrl);
+    backend.addEventListener('vehicle_positions', caricadati);
+}
+
+//Displays trip id
 codiceSpan.innerHTML = id;
 
 function caricadati() {
-    var item = [];
     getApiUrl().then(url => {
+        connectBackend(url)
         const urlBackend = `${url}/nextstops/${id}`;
         fetch(urlBackend)
             .then(response => {
@@ -28,19 +39,19 @@ function caricadati() {
                 const container = document.getElementById('tabella-container');
                 container.innerHTML = '';
 
-                if (data.arrivals.length == 0) {
+                if (data.stops == null) {
                     throw new Error("NO_ARRIVAL_DATA");
                 }
 
                 //Testo ritardo
-                if (data.arrivals[0].delay > 0) {
+                if (data.delay > 0) {
                     ritSpan.setAttribute("style", "color:rgba(255, 50, 50, 1);")
-                    ritSpan.innerHTML = "+" + data.arrivals[0].delay;
+                    ritSpan.innerHTML = "+" + data.delay;
                 } else {
                     ritSpan.setAttribute("style", "color:green;")
-                    ritSpan.innerHTML = data.arrivals[0].delay;
+                    ritSpan.innerHTML = data.delay;
                 }
-                data.arrivals.forEach(element => {
+                data.stops.forEach(element => {
                     // Creo tabella
                     const table = document.createElement('table');
 
@@ -48,7 +59,7 @@ function caricadati() {
                     const thead = document.createElement('thead');
                     thead.innerHTML = `
                         <tr>
-                            <th class="linea" style="text-align:center;" colspan="2"><a href="/seta/servizi/cercaorario/fermata.html?code=${element.wp_code}" class="bianco">${element.desc}</a></th>
+                            <th style="text-align:center;" colspan="2"><a href="/romagna/start/servizi/fermate/fermata.html?code=${element.stop_code}" class="bianco">${element.stop_name}</a></th>
                         </tr>
                     `;
                     table.appendChild(thead);
@@ -58,7 +69,7 @@ function caricadati() {
                     tr.innerHTML = `
                         <tr>
                             <td class="uguale">Orario previsto:</td>
-                            <td class="uguale">${element.planarrival}</td>
+                            <td class="uguale">${element.planned_arrival}</td>
                         </tr>
                     `;
                     tbody.appendChild(tr);
@@ -66,7 +77,7 @@ function caricadati() {
                     tr.innerHTML = `
                         <tr>
                             <td class="uguale">Orario in tempo reale:</td>
-                            <td class="uguale">${element.realarrival}</td>
+                            <td class="uguale">${element.arrival_time}</td>
                         </tr>
                     `;
                     tr.className = "even";
@@ -75,9 +86,18 @@ function caricadati() {
                     tr.innerHTML = `
                         <tr>
                             <td class="uguale">Codice fermata:</td>
-                            <td class="uguale">${element.wp_code}</td>
+                            <td class="uguale">${element.stop_code}</td>
                         </tr>
                     `;
+                    tbody.appendChild(tr);
+                    var tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <tr>
+                            <td class="uguale">Ritardo:</td>
+                            <td class="uguale">${element.delay}</td>
+                        </tr>
+                    `;
+                    tr.className = "even";
                     tbody.appendChild(tr);
                     table.appendChild(tbody);
                     container.appendChild(table);
@@ -95,5 +115,3 @@ function caricadati() {
 }
 
 caricadati();
-
-setInterval(caricadati, 60000);

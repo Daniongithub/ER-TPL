@@ -209,6 +209,7 @@ function vehiclePopupHtml(item) {
                     <tr><td class="label">Codice corsa:</td><td>${escapeHtml(item.trip_id)}</td></tr>
                 </table>
                 ${routeLink}
+                <a class="button" href=/romagna/start/servizi/percorsi/prossimefermate.html?tripId="${encodeURIComponent()}">Visualizza le prossime fermate</a>
                 <hr class="separator">
                 <table class="down">
                     <tr><td class="label">Modello:</td><td>${escapeHtml(vehicleInfo.model)}</td></tr>
@@ -358,7 +359,7 @@ function plotVehicles(data, padd) {
             if (MODE != "singlemixed") {
                 marker.on('popupopen', () => {
                     const current = marker.options.vehicleData;
-                    spawnShape(current.basin, current.shape_id, marker);
+                    spawnShape(current.basin, current.shape_id, marker, item.trip_id);
                 });
                 marker.on('popupclose', () => {
                     if (activeShapeMarker === marker) {
@@ -627,7 +628,7 @@ function plotStops(data, replace = true) {
         }
 
         const marker = L.marker([item.stop_lat, item.stop_lon], { icon: stopIcon(), stopData: item })
-            .bindPopup(stopPopupHtml(item));
+            .bindPopup(stopPopupHtml(item, nextstop));
 
         marker.on('popupopen', (e) => {
             const current = marker.options.stopData;

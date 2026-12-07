@@ -23,6 +23,7 @@ table {
     overflow: hidden;
     min-width: 85%;
     max-width: 100%;
+    margin-bottom: 32px;
 }
 
 th {

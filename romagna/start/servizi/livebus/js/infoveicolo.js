@@ -231,7 +231,7 @@ function fetchVehicle() {
             tr = document.createElement('tr');
             tr.innerHTML = `
                 <td>Codice corsa:</td>
-                <td>${escapeHtml(data.trip_id)}</td>
+                <td><a href="/romagna/start/servizi/percorsi/prossimefermate.html?tripId=${encodeURIComponent(data.trip_id)}" target="_blank">${escapeHtml(data.trip_id)}</td>
             `;
             table.appendChild(tr);
 
