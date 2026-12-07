@@ -12,6 +12,7 @@ const basin = params.get('basin');
 const routeCode = params.get('routecode');
 
 const lineLabel = document.getElementById('linea-span');
+const librettoContainer = document.getElementById('libretto-container');
 const directionContainer = document.getElementById('as-di-container');
 const directionButtons = directionContainer.querySelectorAll('button');
 const filterContainer = document.getElementById('filter-container');
@@ -38,6 +39,21 @@ getApiUrl().then(url =>
                     dateInput.setAttribute("max", element.valid_to);
                 }
             })
+        }),
+)
+//Libretto orari PDF (da START)
+getApiUrl().then(url =>
+    fetch(url + "/routeinfo/" + basin + "/" + routeCode)
+        .then(response => {
+            if (!response.ok) throw new Error("Errore nel caricamento dei dati.");
+            return response.json();
+        })
+        .then(data => {
+            const a = document.createElement('a');
+            a.className = 'styled-btn';
+            a.href = encodeURI(data.pdf_link);
+            a.textContent = 'Libretto PDF ufficiale';
+            librettoContainer.appendChild(a);
         })
 )
 
@@ -50,6 +66,7 @@ async function fetchJson(url, signal) {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();
 }
+
 var currentDirection;
 async function loadTimetable(direction, date) {
     //Saves for date selection

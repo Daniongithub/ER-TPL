@@ -628,7 +628,7 @@ function plotStops(data, replace = true) {
         }
 
         const marker = L.marker([item.stop_lat, item.stop_lon], { icon: stopIcon(), stopData: item })
-            .bindPopup(stopPopupHtml(item, nextstop));
+            .bindPopup(stopPopupHtml(item));
 
         marker.on('popupopen', (e) => {
             const current = marker.options.stopData;
