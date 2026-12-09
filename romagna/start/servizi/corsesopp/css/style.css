@@ -13,8 +13,6 @@
     justify-content: center;
     align-items: flex-end;
     gap: 16px;
-    margin: 24px auto;
-    max-width: 600px;
     flex-wrap: wrap;
 }
 
@@ -33,50 +31,7 @@
     user-select: none;
 }
 
-@media (max-width: 768px) {
-    .label-spacer {
-        display: none;
-    }
-
-    .controls-container {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 0 16px;
-        gap: 12px;
-    }
-    
-    .control-group {
-        width: 100%;
-    }
-    
-    select, input[type="date"], button {
-        width: 100%;
-        margin-right: 0;
-    }
-    
-    button {
-        margin-top: 8px;
-        padding: 12px;
-    }
-    
-    #tabella-container {
-        overflow-x: scroll;
-        -webkit-overflow-scrolling: touch;
-        padding: 0 8px;
-    }
-    
-    table {
-        min-width: 600px;
-        width: 100%;
-    }
-    
-    th, td {
-        padding: 1.5vw;
-        font-size: 14px;
-    }
-}
-
-img{
+img {
     margin-top: 32px;
     width: 150px;
 }
@@ -86,7 +41,9 @@ label {
     margin-right: 8px;
 }
 
-select, input, button {
+select,
+input,
+button {
     height: 44px;
     margin: 0;
     padding: 0 12px;
@@ -104,7 +61,8 @@ button {
     border: 0;
 }
 
-select:focus, input:focus {
+select:focus,
+input:focus {
     outline: none;
     border: 2px darkcyan solid;
 }
@@ -125,14 +83,6 @@ button {
     cursor: pointer;
 }
 
-#message-container{
-    margin:16px;
-}
-
-#tabella-container{
-    display: none;
-}
-
 table {
     border-collapse: separate;
     border-spacing: 0;
@@ -141,6 +91,7 @@ table {
     min-width: 85%;
     max-width: 100%;
     text-align: left;
+    margin-top: 24px;
 }
 
 thead {
@@ -162,5 +113,80 @@ tr:nth-child(even) {
 }
 
 a {
-	color: orange;
+    color: rgb(0, 215, 215);
+}
+
+footer {
+    position: relative;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+}
+
+@media (max-width: 768px) {
+    .label-spacer {
+        display: none;
+    }
+
+    .controls-container {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 0 16px;
+        gap: 12px;
+    }
+
+    .control-group {
+        width: 100%;
+    }
+
+    select,
+    input[type="date"],
+    button {
+        width: 100%;
+        margin-right: 0;
+    }
+
+    button {
+        margin-top: 8px;
+        padding: 12px;
+    }
+
+    #tabella-container {
+        overflow-x: scroll;
+    }
+
+    table {
+        min-width: 600px;
+        width: 100%;
+    }
+
+    th,
+    td {
+        font-size: 2.4vw;
+    }
+}
+
+@media (max-width: 512px) {
+    th {
+        position: sticky;
+    }
+
+    th,
+    td {
+        font-size: 3.6vw;
+        padding: 1vw;
+    }
+
+    td:first-child,
+    th:first-child {
+        padding-left: 5px;
+    }
+
+    .mobile-hidden {
+        display: none;
+    }
+
+    table {
+        min-width: 100%;
+    }
 }

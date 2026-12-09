@@ -209,7 +209,7 @@ function vehiclePopupHtml(item) {
                     <tr><td class="label">Codice corsa:</td><td>${escapeHtml(item.trip_id)}</td></tr>
                 </table>
                 ${routeLink}
-                <a class="button" href=/romagna/start/servizi/percorsi/prossimefermate.html?tripId="${encodeURIComponent()}">Visualizza le prossime fermate</a>
+                <a class="button" href="/romagna/start/servizi/percorsi/prossimefermate.html?tripId=${encodeURIComponent(item.trip_id)}">Visualizza le prossime fermate</a>
                 <hr class="separator">
                 <table class="down">
                     <tr><td class="label">Modello:</td><td>${escapeHtml(vehicleInfo.model)}</td></tr>

@@ -70,41 +70,23 @@
     <h1>Monitor corse non garantite</h1>
     <div id="announcements-container" class="start-announcements" role="status" hidden></div>
     <div class="controls-container">
-        <div class="control-group">
-            <label for="stazione">Bacino:</label>
-            <select id="stazione" name="stazione">
-                <option value="Ravenna">Ravenna</option>
-                <option value="Rimini">Rimini</option>
-                <option value="Forli-Cesena">Forlì-Cesena</option>
-            </select>
-        </div>
-        <div class="control-group">
-            <label for="data">Data:</label>
-            <input type="date" id="data" name="data">
-        </div>
-        <div class="control-group">
-            <label class="label-spacer">&nbsp;</label>
-            <button onclick="buttonPress();">Carica</button>
-        </div>
+        <select id="basin-select" name="basin">
+            <option value="RA">Ravenna</option>
+            <option value="FC">Forlì-Cesena</option>
+            <option value="RN">Rimini</option>
+        </select>
+        <input type="date" id="date-input" name="date">
+        <button onclick="caricaDati();">Carica</button>
     </div>
-    <div id="message-container"></div>
-    <div id="tabella-container">
-        <table>
-            <thead>
-                <tr>
-                    <th>Linea</th>
-                    <th>Inizio</th>
-                    <th>Ora di Inizio</th>
-                    <th>Fine</th>
-                    <th>Ora di Fine</th>
-                </tr>
-            </thead>
-            <tbody></tbody>
-        </table>
-    </div>
-    <p>Versione API: <span id="version"></span><br> <br>
-    Copyright &copy; 2025-2026 ER-TPL Team - <a href="https://ertpl.pages.dev" target="_blank">ertpl.pages.dev</a> - code by EmmeV (Vichingo455) - <a href="https://git.vichingo455.com/emmev-code/corsesopp" target="_blank">Codice Sorgente</a><br>
-    Start Romagna, Start e il logo Start Romagna sono marchi registrati e protetti da copyright da Start Romagna SpA. Vengono usati in questa pagina solo per riferimento.</p>
+    <div id="tabella-container"></div>
+    <footer>
+        <div>
+            <p>
+                Copyright &copy; 2025-2026 ER-TPL Team - <a href="https://ertpl.pages.dev" target="_blank">ertpl.pages.dev</a> - code by EmmeV (Vichingo455) - <a href="https://git.vichingo455.com/emmev-code/corsesopp" target="_blank">Codice Sorgente</a><br>
+                Start Romagna, Start e il logo Start Romagna sono marchi registrati e protetti da copyright da Start Romagna SpA. Vengono usati in questa pagina solo per riferimento.</p>
+            </p>
+        </div>
+    </footer>
     <script src="js/script.js"></script>
 </body>
 </html>

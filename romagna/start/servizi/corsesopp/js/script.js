@@ -1,4 +1,4 @@
-const API_ENDPOINT = "https://ertpl-ha.cfw.serverissimo.com/startsopp";
+const API_ENDPOINT = "https://ertpl-ha.cfw.serverissimo.com/start";
 
 async function getApiUrl() {
     const res = await fetch(API_ENDPOINT);
@@ -7,42 +7,16 @@ async function getApiUrl() {
     return cfg.url;
 }
 
-const container = document.getElementById('tabella-container');
-const message = document.getElementById('message-container');
-let updateInt = null;
+const tableContainer = document.getElementById('tabella-container');
+const basinSelect = document.getElementById('basin-select');
+const dateInput = document.getElementById("date-input");
 
-// Carica la versione della API
-async function loadVersion() {
-    try {
-        const testUri = await getApiUrl() + "/versione";
-        const response = await fetch(testUri);
-        const data = await response.json();
-        document.getElementById("version").innerHTML = data.version;
-    }
-    catch {
-        document.getElementById("version").innerHTML = "Errore";
-    }
-}
-
-// Carica i dati effettivi
 async function caricaDati() {
-    container.style.display = 'none';
-    const bacino = document.getElementById("stazione").value;
-    const tbody = document.querySelector("tbody");
+    tableContainer.innerHTML = `<p>Caricamento in corso...</p>`;
 
-    // Messaggio di caricamento
-    message.innerHTML = `<tr>Caricamento in corso...</tr>`;
-
-    //Date composing
-    let date = document.getElementById("data").value;
-    if (!date) {
-        date = new Date().toISOString().slice(0, 10);
-        document.getElementById("data").value = date;
-    }
-
-    //URL creation
-    const url = await getApiUrl() + `/?Bacino=${bacino}&Data=${date}`;
-    console.log(url);
+    let basin = basinSelect.value;
+    let date = dateInput.value;
+    const url = await getApiUrl() + `/corsesopp/${basin}/${date}`;
 
     try {
         const response = await fetch(url);
@@ -52,48 +26,45 @@ async function caricaDati() {
         const data = await response.json();
 
         if (data.length == 0) {
-            message.innerHTML = `<tr>Nessun dato disponibile.</tr>`;
+            tableContainer.innerHTML = `Nessuna corsa soppressa.`;
             return;
         }
 
+        //Table head
+        const table = document.createElement('table');
+        const thead = document.createElement('thead');
+        thead.innerHTML = `
+            <th>Linea</th>
+            <th>Fermata di inizio</th>
+            <th>Ora di inizio</th>
+            <th>Fermata di fine</th>
+            <th>Ora di fine</th>
+        `;
+        table.appendChild(thead);
+
         //Fill table
-        tbody.innerHTML = '';
+        const tbody = document.createElement('tbody');
         data.forEach(element => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td>${element[0]}</td>
-                <td>${element[1]}</td>
-                <td>${element[2]}</td>
-                <td>${element[3]}</td>
-                <td>${element[4]}</td>
+                <td>${element.line}</td>
+                <td>${element.start_stop_name}</td>
+                <td>${element.from}</td>
+                <td>${element.end_stop_name}</td>
+                <td>${element.to}</td>
             `;
             tbody.appendChild(tr);
         });
+        table.appendChild(tbody);
+        tableContainer.innerHTML = '';
+        tableContainer.appendChild(table);
     } catch (error) {
-        console.error("Errore durante il caricamento dati:", error);
-        tbody.innerHTML = `
-            <tr>
-                Errore durante il caricamento dei dati.<br>
-            </tr>`;
+        console.error("Errore nel il caricamento dati:", error);
+        tableContainer.innerHTML = `Errore nel il caricamento dei dati.`;
     }
-    container.style.display = 'block';
-    message.innerHTML = "";
 }
-
-function startUpdate() {
-    if (updateInt) clearInterval(updateInt);
-    updateInt = setInterval(caricaDati, 30000);
-}
-
-function buttonPress(){
-    //startUpdate();
-    caricaDati();
-}
-
-loadVersion();
 
 // Imposta la data di oggi come default nell'input
-const dateInput = document.getElementById("data");
 if (dateInput) {
     dateInput.value = new Date().toISOString().slice(0, 10);
 }
