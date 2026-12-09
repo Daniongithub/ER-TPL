@@ -66,8 +66,8 @@ function caricadati() {
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
                         <tr>
-                            <td class="uguale cursor-pointer" onclick="window.location.href='/romagna/start/servizi/fermate/fermata.html?code=${item.stop_code}'">${item.stop_name}</td>
-                            <td class="uguale cursor-pointer" onclick="window.location.href='/romagna/start/servizi/fermate/fermata.html?code=${item.stop_code}'">${item.stop_code}</td>
+                            <td class="uguale cursor-pointer" onclick="window.location.href='/romagna/start/servizi/fermate/fermata.html?code=${item.stop_code}&basin=${basin}'">${item.stop_name}</td>
+                            <td class="uguale cursor-pointer" onclick="window.location.href='/romagna/start/servizi/fermate/fermata.html?code=${item.stop_code}&basin=${basin}'">${item.stop_code}</td>
                         </tr>
                     `;
                     if (idx % 2 != 0) {
