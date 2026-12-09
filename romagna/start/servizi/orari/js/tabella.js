@@ -49,10 +49,19 @@ getApiUrl().then(url =>
             return response.json();
         })
         .then(data => {
-            const a = document.createElement('a');
-            a.href = encodeURI(data.pdf_link);
-            a.textContent = 'Libretto PDF ufficiale';
-            librettoContainer.appendChild(a);
+            data.forEach(element => {
+                if (data.length > 1) {
+                    const a = document.createElement('a');
+                    a.href = encodeURI(element.pdf_link);
+                    a.textContent = 'Libretto PDF ufficiale (' + element.start_text + ")";
+                    librettoContainer.appendChild(a);
+                } else {
+                    const a = document.createElement('a');
+                    a.href = encodeURI(element.pdf_link);
+                    a.textContent = 'Libretto PDF ufficiale';
+                    librettoContainer.appendChild(a);
+                }
+            })
         })
 )
 
