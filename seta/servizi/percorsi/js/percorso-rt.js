@@ -16,7 +16,6 @@ const ritSpan = document.getElementById('ritardo-span');
 codiceSpan.innerHTML = id;
 
 function caricadati() {
-    var item = [];
     getApiUrl().then(url => {
         const urlBackend = `${url}/nextstops/${id}`;
         fetch(urlBackend)

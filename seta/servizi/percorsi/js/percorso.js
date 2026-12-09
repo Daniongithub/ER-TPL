@@ -51,7 +51,8 @@ function caricadati() {
                     fullscreenA.textContent = "Espandi a tutto schermo";
 
                     mapContainer.appendChild(fullscreenA);
-                } else {
+                } else if (item.stops !== null) {
+                    //È possibile che sia undefined se il percorso non è memorizzato
                     existP.setAttribute("class", "red-bold");
                     existP.innerHTML = "Questo percorso non esiste più"
                     //No mappa

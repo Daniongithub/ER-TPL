@@ -112,7 +112,7 @@ nav#corsie-nav ul li a:active,
 
 #quick-container button.styled {
     display: inline-block;
-    margin: 16px 0;
+    margin-top: 16px;
 }
 
 #quick-stops-container {
@@ -308,10 +308,6 @@ footer {
     bottom: 0;
     left: 0;
     width: 100%;
-}
-
-footer div p {
-    margin-top: 0;
 }
 
 .search-result > div {

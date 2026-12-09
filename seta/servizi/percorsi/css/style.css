@@ -113,11 +113,14 @@ a.biancosott {
 }
 
 div#map-container {
-    margin: 24px;
-    margin-bottom: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
+}
+
+div#map-container iframe {
+    margin: 24px;
+    margin-bottom: 0;
 }
 
 div#map-container a {
