@@ -1,4 +1,3 @@
-// New fallback system (HA)
 (() => {
     const API_ENDPOINT = "https://ertpl-ha.cfw.serverissimo.com/cdn";
     let photoConfig = null;
@@ -37,12 +36,12 @@
                 const path = img.dataset.path;
                 if (!path) return;
 
-                let isLeo = document.location.href.includes("/seta/modena/");
+                let isSeta = document.location.href.includes("/seta/modena/");
                 const link = img.closest("a");
                 const isMenu = img.classList.contains("bus");
                 const forceCrop = img.dataset.crop === "true";
 
-                const imglink = buildPreviewUrl(cfg, path, isMenu, isLeo, false, forceCrop);
+                const imglink = buildPreviewUrl(cfg, path, isMenu, isSeta, false, forceCrop);
                 img.src = imglink;
 
                 const url = buildPreviewUrl(cfg, path, false, false, true);
