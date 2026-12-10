@@ -1,7 +1,4 @@
-
 const STATUS_URL = "https://ertpl-ha.cfw.serverissimo.com/status";
-
-const statusContainer = document.getElementById('status-container');
 
 async function getStatus() {
     const response = await fetch(STATUS_URL, { cache: "no-store" });
@@ -20,10 +17,9 @@ async function initTestHA() {
     }
 }
 
-/* ---------- colore in base allo stato ---------- */
-/* prefisso "ha-" per non entrare in conflitto con le classi globali
-   span.red / span.yellow / span.green / span.blue già definite in style.css */
+const statusContainer = document.getElementById('status-container');
 
+//Status colour
 function colorClass(value) {
     if (typeof value === "string") {
         const v = value.toLowerCase();
@@ -50,8 +46,7 @@ function escapeHtml(str) {
         .replace(/"/g, "&quot;");
 }
 
-/* ---------- rendering dettagli generico (ricorsivo, qualsiasi campo) ---------- */
-
+//Details rendering
 function renderDetails(value) {
     if (value === null || value === undefined) {
         return `—`;
@@ -86,12 +81,11 @@ function field(label, valueHtml) {
         </div>`;
 }
 
-/* ---------- stato sintetico di un nodo (riusato anche nel sommario) ---------- */
-
+//Summary of each node
 function nodeStatusClass(node) {
-    return node.available === true
+    return node.status === "ok"
         ? "ha-green"
-        : (node.reachable === true ? "ha-yellow" : "ha-red");
+        : (node.status === "degraded" ? "ha-yellow" : "ha-red");
 }
 
 function nodesMiniSummary(nodes) {
@@ -104,8 +98,7 @@ function nodesMiniSummary(nodes) {
     return `<span class="ha-mini-summary">${parts.join("")}</span>`;
 }
 
-/* ---------- rendering di un singolo nodo ---------- */
-
+//Load single node
 function renderNode(node) {
     const overallClass = nodeStatusClass(node);
 
@@ -136,8 +129,7 @@ function renderNode(node) {
         </div>`;
 }
 
-/* ---------- rendering di un gruppo api (start, mezzi, cdn, seta, ...) ---------- */
-
+//Render API group
 function renderApiGroup(key, group) {
     const nodes = Array.isArray(group.nodes) ? [...group.nodes].sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0)) : [];
 
@@ -157,8 +149,6 @@ function renderApiGroup(key, group) {
             </div>
         </details>`;
 }
-
-/* ---------- rendering principale ---------- */
 
 function render(data) {
     const checkedAt = data.checkedAt ? data.checkedAt.replace("T", " ").replace("Z", "") : "—";
