@@ -333,6 +333,12 @@ table.image-table a {
     max-height: 118px;
     align-items: center;
     overflow: hidden;
+    transition: border-color 0.2s ease;
+}
+
+.news-card:hover,
+.news-card:active {
+    border-color: #ccc;
 }
 
 .news-card a {
