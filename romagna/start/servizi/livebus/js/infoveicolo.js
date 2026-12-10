@@ -27,11 +27,6 @@ function escapeHtml(value) {
     })[char]);
 }
 
-function isKnown(value) {
-    return value != null && String(value).trim() !== '' &&
-        String(value).trim().toLowerCase() !== 'sconosciuto';
-}
-
 function vehiclePageUrl(path) {
     if (!path) return null;
     try {
@@ -190,15 +185,15 @@ function fetchVehicle() {
                     "delay": "Sconosciuto",
                 }
             }
-            const stopName = isKnown(data.next_stop.stop_name) ? escapeHtml(data.next_stop.stop_name) : 'Sconosciuto';
-            const stopCode = isKnown(data.next_stop.stop_code) ? escapeHtml(data.next_stop.stop_code) : 'Sconosciuto';
-            const stopUrl = isKnown(data.next_stop.stop_code) && isKnown(data.basin)
+            const stopName = data.next_stop ? escapeHtml(data.next_stop.stop_name) : 'Sconosciuto';
+            const stopCode = data.next_stop ? escapeHtml(data.next_stop.stop_code) : 'Sconosciuto';
+            const stopUrl = data.next_stop
                 ? `/romagna/start/servizi/fermate/fermata.html?code=${encodeURIComponent(data.next_stop.stop_code)}&basin=${encodeURIComponent(data.basin)}`
                 : null;
             tr = document.createElement('tr');
             tr.innerHTML = `
                 <td>Prossima fermata:</td>
-                <td>${stopUrl && isKnown(data.next_stop.stop_name) ? `<a href="${stopUrl}" target="_blank">${stopName}</a>` : stopName}</td>
+                <td>${stopUrl && data.next_stop != null ? `<a href="${stopUrl}" target="_blank">${stopName}</a>` : stopName}</td>
             `;
             table.appendChild(tr);
 
@@ -218,12 +213,10 @@ function fetchVehicle() {
             table.appendChild(tr);
 
             tr = document.createElement('tr');
-            const shapeUrl = isKnown(data.shape_id) && isKnown(data.basin)
-                ? `/romagna/start/servizi/mappa/index.html?mode=shapes&basin=${encodeURIComponent(data.basin)}&shapeId=${encodeURIComponent(data.shape_id)}`
-                : null;
+            const shapeUrl = `/romagna/start/servizi/percorsi/percorso.html?basin=${encodeURIComponent(data.basin)}&routeId=${encodeURIComponent(data.route_id)}&shapeId=${encodeURIComponent(data.shape_id)}`;
             tr.innerHTML = `
                 <td>Codice percorso:</td>
-                <td>${shapeUrl ? `<a href="${shapeUrl}" target="_blank">${escapeHtml(data.shape_id)}</a>` : 'Sconosciuto'}</td>
+                <td><a href="${shapeUrl}">${escapeHtml(data.shape_id)}</a></td>
             `;
             tr.className = 'even';
             table.appendChild(tr);
@@ -237,14 +230,14 @@ function fetchVehicle() {
 
             //Spawns position only if available
             let nextClass = "even"
-            if (data.vehicle_lat != null && data.vehicle_long != null && isKnown(data.basin) && isKnown(data.vehicle_info.number)) {
+            if (data.vehicle_lat != null && data.vehicle_long != null) {
                 tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td>Posizione:</td>
                     <td><a href="/romagna/start/servizi/mappa/index.html?mode=single&basin=${encodeURIComponent(data.basin)}&vehicle=${encodeURIComponent(data.vehicle_info.number)}" target="_blank">GPS</a></td>
                 `;
                 tr.className = 'even';
-                nextClass = ""
+                nextClass = "";
                 table.appendChild(tr);
             }
 
