@@ -20,15 +20,13 @@ async function caricaDati() {
 
     try {
         const response = await fetch(url);
-        if (!response.ok) {
+        if (!response.ok && response.status != 404) {
             throw new Error(`Errore nella richiesta. Stato HTTP: ${response.status}`);
+        } else if (response.status == 404) {
+            tableContainer.innerHTML = `<p>Nessuna corsa soppressa.</p>`;
+            return
         }
         const data = await response.json();
-
-        if (data.length == 0) {
-            tableContainer.innerHTML = `Nessuna corsa soppressa.`;
-            return;
-        }
 
         //Table head
         const table = document.createElement('table');
