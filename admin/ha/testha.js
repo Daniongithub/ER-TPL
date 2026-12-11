@@ -44,7 +44,6 @@ async function checkBrowser(services) {
 	try {
 		await checkEndpoint(services.cdn.url, "text/plain");
 		await checkEndpoint(services.start.url, "application/json");
-		await checkEndpoint(services.startsopp.url, "application/json");
 		await checkEndpoint(services.seta.url, "text/plain");
 		await checkEndpoint(services.tper.url, "application/json");
 		return true;
@@ -78,19 +77,6 @@ async function getStartServer() {
 			ok: true,
 			server: info.server,
 			url: info.url + "/health"
-		};
-	} catch {
-		return { ok: false };
-	}
-}
-
-async function getStartSoppServer() {
-	try {
-		const info = await fetchJson(HA_BASE_URL + "/startsopp");
-		return {
-			ok: true,
-			server: info.server,
-			url: info.url + "/versione"
 		};
 	} catch {
 		return { ok: false };
@@ -195,14 +181,12 @@ async function initTestHA() {
 	const [
 		cdn,
 		start,
-		startsopp,
 		seta,
 		tper,
 		mezzi,
 	] = await Promise.all([
 		getCdnServer(),
 		getStartServer(),
-		getStartSoppServer(),
 		getSetaServer(),
 		getTperServer(),
 		getMezziServer()
@@ -211,7 +195,6 @@ async function initTestHA() {
 	// Render risultati singoli
 	renderServer("apiCdnServer", "Server in uso (foto)", cdn);
 	renderServer("apiStartServer", "Server in uso (START)", start);
-	renderServer("apiStartSoppServer", "Server in uso (START Corse Soppresse)", startsopp);
 	renderServer("apiSetaServer", "Server in uso (SETA)", seta);
 	renderServer("apiTperServer", "Server in uso (TPER)", tper);
 	renderServer("apiMezziServer", "Server in uso (Liste Mezzi)", mezzi);
@@ -219,7 +202,6 @@ async function initTestHA() {
 	const serverOk = [
 		cdn,
 		start,
-		startsopp,
 		seta,
 		tper,
 		mezzi
@@ -228,7 +210,6 @@ async function initTestHA() {
 	const clientOk = await checkBrowser({
 		cdn,
 		start,
-		startsopp,
 		seta,
 		tper,
 		mezzi
