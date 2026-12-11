@@ -23,21 +23,29 @@
     margin-bottom: 16px;
 }
 
-.filter-container .livebus-button {
+.filter-container a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex: 1 1 10px;
+    width: 14%;
+    box-sizing: border-box;
+    margin-inline: 15px;
+    padding: 10px 20px;
     background-color: darkcyan;
+    color: white;
     border: 0;
     border-radius: 8px;
-    margin-right: 15px;
-    margin-left: 15px;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: normal;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
 }
 
 #map-link-container {
     margin-top: 12px;
-}
-
-.map-button {
-    width: 14%;
 }
 
 .filter-container input,
@@ -62,7 +70,7 @@
     border-color: darkcyan;
 }
 
-.filter-container .livebus-button:active {
+.filter-container a:active {
     background-color: rgba(0, 139, 139, 0.5);
 }
 
@@ -134,7 +142,7 @@ hr.solid {
 
     .filter-container input,
     .filter-container select,
-    .filter-container .livebus-button {
+    .filter-container a {
         flex: unset;
         width: 100%;
         box-sizing: border-box;
@@ -174,25 +182,6 @@ hr.solid {
     table {
         min-width: 100%;
     }
-}
-
-a.livebus-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    text-decoration: none;
-    line-height: normal;
-    background-color: rgb(60, 60, 60);
-    color: white;
-    border: none;
-    padding: 10px 20px;
-    font-size: 16px;
-    font-family: inherit;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
 }
 
 a {

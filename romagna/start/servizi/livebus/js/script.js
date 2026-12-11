@@ -176,10 +176,10 @@ function updateMapLink() {
     const mapLinkContainer = document.getElementById("map-link-container");
     if (filterZona == "") {
         //Mappa globale
-        mapLinkContainer.innerHTML = `<a class="livebus-button map-button" target="_blank" href="/romagna/start/servizi/mappa/index.html">Apri la mappa</a>`;
+        mapLinkContainer.innerHTML = `<a class="map-button" target="_blank" href="/romagna/start/servizi/mappa/index.html">Apri la mappa</a>`;
     } else {
         //Mappa per bacino
-        mapLinkContainer.innerHTML = `<a class="livebus-button map-button" target="_blank" href="/romagna/start/servizi/mappa/index.html?basin=${encodeURIComponent(filterZona)}">Apri la mappa (${escapeHtml(filterZona)})</a>`;
+        mapLinkContainer.innerHTML = `<a class="map-button" target="_blank" href="/romagna/start/servizi/mappa/index.html?basin=${encodeURIComponent(filterZona)}">Apri la mappa (${escapeHtml(filterZona)})</a>`;
     }
 }
 
