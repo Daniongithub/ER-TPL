@@ -6,18 +6,21 @@
     <title>Generatore <td></title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="/lightropes.css">
-    <script src="linkgen.js"></script>
+    <script src="../utils.js" defer></script>
+    <script src="linkgen.js" defer></script>
 </head>
 <body>
     <h1>Generatore di &lt;td&gt; per ER-TPL</h1>
     <a href="notrue.html">Generatore &lt;img&gt;</a>
-    <p>Inserisci link share:</p>
-    <input type="url" id="link" required="required">
-    <br>
-    <br>
-    <button onclick="generatd()">Conferma</button>
-    <button onclick="copiaOutput()">Copia negli appunti</button>
-	<button onclick="pulisci()">Pulisci</button>
+    <form id="generatore" data-tipo="td">
+        <p><label for="link">Inserisci link share:</label></p>
+        <input type="url" id="link" required>
+        <br>
+        <br>
+        <button type="submit">Conferma</button>
+        <button type="button" onclick="copiaOutput()">Copia negli appunti</button>
+        <button type="button" onclick="pulisci()">Pulisci</button>
+    </form>
     <pre><code id="output"></code></pre>
 </body>
 </html>

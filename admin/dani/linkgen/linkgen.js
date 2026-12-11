@@ -1,65 +1,36 @@
-function generatd() {
-    const link = document.getElementById("link").value.trim();
+const form = document.getElementById("generatore");
+const link = document.getElementById("link");
+const output = document.getElementById("output");
 
-    if (!link) {
-        alert("Compila i campi.");
+form.addEventListener("submit", event => {
+    event.preventDefault();
+
+    let url;
+    try {
+        url = new URL(link.value.trim());
+    } catch {
+        alert("URL non valido.");
         return;
     }
 
-    try {
-        const urlObj = new URL(link);
-        const params = new URLSearchParams(urlObj.search);
-        const path = params.get("file");
-
-        if (!path) {
-            alert("Parametro ?file= mancante nell'URL.");
-            return;
-        }
-        const htmlString = `<td><a><img data-path="${path}" alt="Caricamento in corso..."></a></td>`;
-
-        document.getElementById("output").textContent = htmlString;
-
-    } catch (error) {
-        alert("URL non valido.");
-    }
-}
-
-function generaimg() {
-    const flag = document.getElementById("flag");
-    var link = document.getElementById("link").value.trim();
-    if (!link) {
-        alert("Compila i campi.");
+    const path = url.searchParams.get("file");
+    if (!path?.trim()) {
+        alert("Parametro ?file= mancante nell'URL.");
         return;
     }
-    try {
-        const urlObj = new URL(link);
-        const params = new URLSearchParams(urlObj.search);
 
-        const path = params.get("file");
-        if (!path) {
-            alert("Parametro ?file= mancante nell'URL.");
-            return;
-        }
-
-        let class1 = "class=\"bus\"";
-        let class2 = "class=\"copertina\" width=\"500vw\"";
-        let classe = (flag.checked) ? class2 : class1;
-
-        const htmlString = `<img ${classe} data-path="${path}" alt="Caricamento in corso...">`;
-
-        document.getElementById("output").textContent = htmlString;
-
-    } catch (error) {
-        alert("URL non valido.");
+    const attributi = `data-path="${escapeHtml(path)}" alt="Caricamento in corso..."`;
+    if (form.dataset.tipo === "td") {
+        output.textContent = `<td><a><img ${attributi}></a></td>`;
+        return;
     }
-}
 
-function copiaOutput() {
-    const code = document.getElementById("output").textContent;
-    navigator.clipboard.writeText(code);
-}
+    const articolo = document.getElementById("flag").checked;
+    const classe = articolo ? 'class="copertina" width="500vw"' : 'class="bus"';
+    output.textContent = `<img ${classe} ${attributi}>`;
+});
 
 function pulisci() {
-    document.getElementById("link").value = "";
-    document.getElementById("output").textContent = "";
+    link.value = "";
+    pulisciOutput();
 }
