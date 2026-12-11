@@ -69,13 +69,16 @@
 	</ul>
     <h1>Monitor corse non garantite</h1>
     <div id="announcements-container" class="start-announcements" role="status" hidden></div>
-    <div class="controls-container">
-        <select id="basin-select" name="basin">
-            <option value="RA">Ravenna</option>
-            <option value="FC">Forlì-Cesena</option>
-            <option value="RN">Rimini</option>
-        </select>
-        <input type="date" id="date-input" name="date">
+    <div class="filter-container">
+		<div class="filter-top">
+			<select id="basin-select" name="basin">
+				<option value="RA">Ravenna</option>
+				<option value="FC">Forlì-Cesena</option>
+				<option value="RN">Rimini</option>
+			</select>
+			<input type="date" id="date-input" name="date">
+		</div>
+        <hr class="solid">
         <button onclick="caricaDati();">Carica</button>
     </div>
     <div id="tabella-container"></div>
