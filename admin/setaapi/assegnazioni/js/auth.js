@@ -80,6 +80,31 @@ async function logoutUser() {
     }
 }
 
+function getUsername() {
+    if (!getValidToken()) return null;
+
+    const idToken = localStorage.getItem("id_token");
+    if (!idToken) return null;
+
+    try {
+        const payloadBase64Url = idToken.split(".")[1];
+        if (!payloadBase64Url) return null;
+
+        let base64 = payloadBase64Url.replace(/-/g, "+").replace(/_/g, "/");
+        while (base64.length % 4) {
+            base64 += "=";
+        }
+
+        const binary = atob(base64);
+        const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+        const payload = JSON.parse(new TextDecoder().decode(bytes));
+
+        return payload.name || payload.preferred_username || payload.nickname || payload.sub || null;
+    } catch (err) {
+        throw new Error("Impossibile ottenere l'utente corrente " + err);
+    }
+}
+
 //callback.html
 async function handleCallback() {
     const statusEl = document.getElementById("status");

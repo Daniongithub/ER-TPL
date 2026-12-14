@@ -138,10 +138,12 @@ for (const input of [vehicleTableInput, vehicleInput]) {
         updateAddWarnings();
     });
 }
+
 removeVehicleTableInput.addEventListener('input', function () {
     clearFormError(document.getElementById('remove-form'));
     showFieldMessage(removeVehicleTableInput, '', false);
 });
+
 changeVehicleFromInput.addEventListener('input', function () {
     preferredChangeTable = '';
     clearFormError(document.getElementById('change-form'));
@@ -149,10 +151,12 @@ changeVehicleFromInput.addEventListener('input', function () {
     updateChangeTables();
     updateChangeWarnings();
 });
+
 changeVehicleToInput.addEventListener('input', function () {
     clearFormError(document.getElementById('change-form'));
     updateChangeWarnings();
 });
+
 changeTableSelect.addEventListener('change', function () {
     preferredChangeTable = changeTableSelect.value;
     showFieldMessage(changeTableSelect, '', false);
@@ -302,7 +306,8 @@ function submitAddForm() {
         }
         return {
             vehicle_table: vehicleTableInput.value.trim(),
-            vehicle: Number(vehicleInput.value.trim())
+            vehicle: Number(vehicleInput.value.trim()),
+            added_by: String(getUsername())
         };
     });
 }
@@ -347,7 +352,8 @@ function submitChangeForm() {
         }
         return {
             vehicle_table: String(selected.vehicle_table),
-            vehicle: Number(changeVehicleToInput.value.trim())
+            vehicle: Number(changeVehicleToInput.value.trim()),
+            added_by: String(getUsername())
         };
     });
 }
