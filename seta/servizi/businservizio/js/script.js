@@ -14,11 +14,11 @@ const container = document.getElementById('tabella-container');
 const assignContainer = document.getElementById('tabella-altri-container');
 
 var allresults = [];
-var urlList;
 var httpcode;
 
 //URLs
 
+var urlList;
 var urlRoutes;
 var urlModels;
 getApiUrl()
@@ -59,7 +59,6 @@ function fillModels() {
 
     if (!table || !modelloSelect) return;
 
-    const currentModel = modelloSelect.value;
     const models = new Set();
 
     table.querySelectorAll('tbody tr').forEach(row => {
@@ -91,37 +90,34 @@ function fillModels() {
 }
 
 function caricadati() {
-    //Catalogare errore di connessione HA
-    if (urlList.includes("http")) {
-        fetch(urlList)
-            .then(response => {
-                httpcode = response.status;
-                if (!response.ok) throw new Error("Errore nel caricamento dei dati. HTTP " + httpcode);
-                return response.json();
-            })
-            .then(data => {
-                item = data.buses;
-                //Verifica se ci sono bus in servizio
-                if (item.length == 0) {
-                    container.innerHTML = "<strong>Nessun bus in è servizio al momento.</strong>";
-                } else {
-                    renderTable(item);
-                }
-                renderAssignTable(data.other_detected);
-            })
-            .catch(err => {
-                console.error('Errore nel caricamento dati:', err);
-                //Errore di connessione
-                if (httpcode >= "300") {
-                    container.textContent = "Impossibile raggiungere l'API. (Codice HTTP:" + httpcode + ")";
-                    return;
-                } if (err.message == "NetworkError when attempting to fetch resource.") {
-                    container.textContent = "Impossibile raggiungere l'API.";
-                    return;
-                }
-                container.textContent = 'Errore nel caricamento dati. (HTTP ' + httpcode + ")";
-            });
-    }
+    fetch(urlList)
+        .then(response => {
+            httpcode = response.status;
+            if (!response.ok) throw new Error("Errore nel caricamento dei dati. HTTP " + httpcode);
+            return response.json();
+        })
+        .then(data => {
+            item = data.buses;
+            //Verifica se ci sono bus in servizio
+            if (item.length == 0) {
+                container.innerHTML = "<strong>Nessun bus in è servizio al momento.</strong>";
+            } else {
+                renderTable(item);
+            }
+            renderAssignTable(data.other_detected);
+        })
+        .catch(err => {
+            console.error('Errore nel caricamento dati:', err);
+            //Errore di connessione
+            if (httpcode >= "300") {
+                container.textContent = "Impossibile raggiungere l'API. (Codice HTTP:" + httpcode + ")";
+                return;
+            } if (err.message == "NetworkError when attempting to fetch resource.") {
+                container.textContent = "Impossibile raggiungere l'API.";
+                return;
+            }
+            container.textContent = 'Errore nel caricamento dati. (HTTP ' + httpcode + ")";
+        });
 }
 
 function renderTable(item) {
@@ -143,6 +139,8 @@ function renderTable(item) {
 
         container.appendChild(table);
         fillModels();
+        // Preserva il filtro
+        applyFilter();
     } catch (err) {
         console.error('Errore nel caricamento dati:', err);
         container.textContent = 'Errore nel caricamento dati.';
@@ -152,44 +150,35 @@ function renderTable(item) {
 function renderTH(table) {
     const thead = document.createElement('thead');
     thead.innerHTML = `
-            <tr>
-                <th>Linea</th>
-                <th>Direzione</th>
-                <th>Veicolo</th>
-                <th>Modello</th>
-                <th>Prossima fermata</th>
-            </tr>
-        `;
+        <tr>
+            <th>Linea</th>
+            <th>Direzione</th>
+            <th>Veicolo</th>
+            <th>Modello</th>
+            <th>Prossima fermata</th>
+        </tr>
+    `;
     table.appendChild(thead);
 }
 
 function renderElement(tbody, element, idx) {
     const tr = document.createElement('tr');
     if (element.next_stop == null) {
-        var posizione = "";
-    } else {
-        var posizione = element.next_stop;
+        element.next_stop = "";
     }
     if (element.has_problems) {
-        tr.innerHTML = `
-            <td style="display: none;">${element.official_line}</td>
-            <td class="bus-card-red cursor-pointer" onclick="window.location.href='/seta/servizi/cercaorario/notizielinea.html?routenum=${element.official_line}'">${element.line}</td>
-            <td class="bus-card-red cursor-pointer" onclick="window.location.href='/seta/servizi/cercaorario/notizielinea.html?routenum=${element.official_line}'">${element.destination}</td>
-        `;
+        var tdNewsClass =  ` class="bus-card-red cursor-pointer" onclick="window.location.href='/seta/servizi/cercaorario/notizielinea.html?routenum=${element.official_line}'"`;
     } else {
-        tr.innerHTML = `
-            <td style="display: none;">${element.official_line}</td>
-            <td>${element.line}</td>
-            <td>${element.destination}</td>
-        `;
+        var tdNewsClass =  ``;
     }
     tr.innerHTML += `
-        <td class="cursor-pointer" onclick="window.location.href='/seta/servizi/businservizio/infoveicolo.html?id=${element.vehicle}'">${element.vehicle}</td>
-    `;
-    tr.innerHTML += `
-        <td>${element.model}</td>
-        <td>${posizione}</td>
-    `;
+            <td style="display: none;">${element.official_line}</td>
+            <td${tdNewsClass}>${element.line}</td>
+            <td${tdNewsClass}>${element.destination}</td>
+            <td class="cursor-pointer" onclick="window.location.href='/seta/servizi/businservizio/infoveicolo.html?id=${element.vehicle}'">${element.vehicle}</td>
+            <td>${element.model}</td>
+            <td>${element.next_stop}</td>
+        `;
     if (idx % 2 != 0) {
         tr.className = "even";
     }
@@ -214,7 +203,6 @@ function renderAssignTable(assignments) {
         table.appendChild(tbody);
 
         assignContainer.appendChild(table);
-        fillModels();
     } catch (err) {
         console.error('Errore nel caricamento dati:', err);
         assignContainer.textContent = 'Errore nel caricamento dati.';
@@ -259,14 +247,9 @@ function renderAssignElement(tbody, element, idx) {
 }
 
 //FILTRI
-var intervalFiltrati = 0;
 //Filtro per linea
 lineaSelect.addEventListener('change', function (event) {
-    if (intervalFiltrati != undefined) {
-        clearInterval(intervalFiltrati);
-        modelloSelect.value = "ph";
-    }
-    clearInterval(refreshGeneraleID);
+    modelloSelect.value = "ph";
     applyFilter();
     if (document.getElementById("reimposta-filtro") == undefined) {
         const reimpostaFiltro = document.createElement('p');
@@ -281,11 +264,7 @@ lineaSelect.addEventListener('change', function (event) {
 
 //Filtro per modello
 modelloSelect.addEventListener('change', function (event) {
-    if (intervalFiltrati != undefined) {
-        clearInterval(intervalFiltrati);
-        lineaSelect.value = "ph";
-    }
-    clearInterval(refreshGeneraleID);
+    lineaSelect.value = "ph";
     applyFilter();
     if (document.getElementById("reimposta-filtro") == undefined) {
         const reimpostaFiltro = document.createElement('p');
@@ -350,16 +329,13 @@ function applyFilter() {
         }
     });
 
-    const container = table.parentElement;
-
     // Cerca un eventuale messaggio già presente
     var noResults = container.querySelector('.no-results');
 
     if (i === 0) {
-        // Nasconde la tabella, compresa la thead
         table.style.display = 'none';
 
-        // Crea il messaggio se non esiste
+        // Messaggio no risultati
         if (!noResults) {
             noResults = document.createElement('h3');
             noResults.className = 'no-results';
@@ -369,7 +345,6 @@ function applyFilter() {
         noResults.textContent = 'Nessun mezzo trovato.';
         noResults.style.display = '';
     } else {
-        // Ci sono risultati: mostra la tabella
         table.style.display = '';
 
         // Nasconde il messaggio
