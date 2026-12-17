@@ -3,12 +3,28 @@ let manualLoad = true;
 let loading = false;
 let refreshPending = false;
 let backend = null;
+//Stores url to avoid multiple requests
+let apiUrl = null;
+let pendingReq = null;
+
 async function getApiUrl() {
-    const res = await fetch(API_ENDPOINT, { cache: 'no-store' });
-    if (!res.ok) throw new Error('Registry API non raggiungibile');
-    const cfg = await res.json();
-    if (cfg.status !== "ok" || !cfg.url) throw new Error('API non disponibile');
-    return cfg.url.replace(/\/$/, '');
+    if (apiUrl) return apiUrl;
+
+    if (!pendingReq) {
+        pendingReq = (async () => {
+            try {
+                const res = await fetch(API_ENDPOINT);
+                const cfg = await res.json();
+                if (cfg.status !== "ok") return null;
+                apiUrl = cfg.url;
+                return apiUrl;
+            } finally {
+                pendingReq = null;
+            }
+        })();
+    }
+
+    return pendingReq;
 }
 
 //SSE

@@ -24,7 +24,6 @@ async function getApiUrl() {
     return pendingReq;
 }
 
-
 const params = new URLSearchParams(window.location.search);
 const basin = params.get('basin');
 const routeCode = params.get('routecode');
