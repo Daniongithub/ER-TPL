@@ -34,7 +34,6 @@ function connectBackend(url) {
     if (backend?.url === eventsUrl) return;
     backend?.close();
     backend = new EventSource(eventsUrl);
-    backend.addEventListener('vehicle_positions', fetchData);
     backend.addEventListener('trip_updates', fetchData);
     backend.addEventListener('open', fetchData);
 }

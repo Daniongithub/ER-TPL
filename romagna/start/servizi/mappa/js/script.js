@@ -1,11 +1,26 @@
-// Non usare var: usare let/const. Per i link nelle tabelle usare <a href>, mai onclick sulle celle.
 const API_ENDPOINT = "https://ertpl-ha.cfw.serverissimo.com/start";
+//Stores url to avoid multiple requests
+let apiUrl = null;
+let pendingReq = null;
+
 async function getApiUrl() {
-    const res = await fetch(API_ENDPOINT, { cache: "no-store" });
-    if (!res.ok) throw new Error('Registry HA non raggiungibile: ' + res.status);
-    const cfg = await res.json();
-    if (cfg.status !== "ok" || !cfg.url) return null;
-    return cfg.url;
+    if (apiUrl) return apiUrl;
+
+    if (!pendingReq) {
+        pendingReq = (async () => {
+            try {
+                const res = await fetch(API_ENDPOINT);
+                const cfg = await res.json();
+                if (cfg.status !== "ok") return null;
+                apiUrl = cfg.url;
+                return apiUrl;
+            } finally {
+                pendingReq = null;
+            }
+        })();
+    }
+
+    return pendingReq;
 }
 
 // ======================================================================
@@ -29,9 +44,6 @@ const CONFIG = {
     STOP_LIST_ENDPOINT: "/static/stops/{basin}",
 
     STOP_INFO_ENDPOINT: "/stopsinfo/{basin}/{stopCode}",
-
-    // Intervallo di refresh dati, in millisecondi. Usato solo in modalità "vehicles".
-    REFRESH_INTERVAL_MS: 30000,
 
     // Vista iniziale della mappa (usata finché non arrivano dati da adattare)
     INITIAL_CENTER: [44.42, 12.2],
@@ -59,6 +71,18 @@ const SHAPE_IDS = (params.get('shapeId') || '')
     .filter(Boolean);
 const VEHICLE_ID = params.get('vehicle')?.trim();
 const BASIN = params.get('basin')?.trim();
+
+//SSE
+let backend = null;
+function connectBackend(url, func) {
+    if (typeof EventSource === 'undefined') return;
+    const eventsUrl = url + '/events';
+    if (backend?.url === eventsUrl) return;
+    backend?.close();
+    backend = new EventSource(eventsUrl);
+    backend.addEventListener('vehicle_positions', func);
+    backend.addEventListener('open', func);
+}
 
 // ======================================================================
 // MAPPA
@@ -439,7 +463,7 @@ async function loadVehicles() {
 
 function initVehiclesMode() {
     loadVehicles();
-    setInterval(loadVehicles, CONFIG.REFRESH_INTERVAL_MS);
+    connectBackend(CONFIG.BASE_URL, loadVehicles);
 }
 
 // ======================================================================
@@ -476,7 +500,7 @@ async function loadSingle() {
 
 function initSingleMode() {
     loadSingle();
-    setInterval(loadSingle, CONFIG.REFRESH_INTERVAL_MS);
+    connectBackend(CONFIG.BASE_URL, loadSingle);
 }
 
 // ======================================================================
@@ -490,7 +514,7 @@ async function loadSingleMixed() {
 function initSingleMixedMode() {
     loadSingleMixed();
     initShapesMode();
-    setInterval(loadSingleMixed, CONFIG.REFRESH_INTERVAL_MS);
+    connectBackend(CONFIG.BASE_URL, loadSingleMixed);
 }
 
 // ======================================================================
