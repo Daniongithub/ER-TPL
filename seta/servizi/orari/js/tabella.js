@@ -1,11 +1,29 @@
 const API_ENDPOINT = "https://ertpl-ha.cfw.serverissimo.com/seta";
 
+//Stores url to avoid multiple requests
+let apiUrl = null;
+let pendingReq = null;
+
 async function getApiUrl() {
-    const res = await fetch(API_ENDPOINT);
-    const cfg = await res.json();
-    if (cfg.status !== "ok") return null;
-    return cfg.url;
+    if (apiUrl) return apiUrl;
+
+    if (!pendingReq) {
+        pendingReq = (async () => {
+            try {
+                const res = await fetch(API_ENDPOINT);
+                const cfg = await res.json();
+                if (cfg.status !== "ok") return null;
+                apiUrl = cfg.url;
+                return apiUrl;
+            } finally {
+                pendingReq = null;
+            }
+        })();
+    }
+
+    return pendingReq;
 }
+
 
 const params = new URLSearchParams(window.location.search);
 const linea = params.get('routenum');
@@ -139,7 +157,7 @@ function fillSelect(journeys) {
 function setAs() {
     tableContainer.innerHTML = 'Caricamento in corso...';
     infoContainer.innerHTML = '';
-    filterSelect.innerHTML = '<option value="" disabled selected hidden>Filtra per destinazione:</option>';
+    filterSelect.innerHTML = '<option value="" selected>Tutte le destinazioni</option>';
     asButton.className = "selected";
     diButton.className = "";
     var verse = "As";
@@ -149,7 +167,7 @@ function setAs() {
 function setDi() {
     tableContainer.innerHTML = 'Caricamento in corso...';
     infoContainer.innerHTML = '';
-    filterSelect.innerHTML = '<option value="" disabled selected hidden>Filtra per destinazione:</option>';
+    filterSelect.innerHTML = '<option value="" selected>Tutte le destinazioni</option>';
     diButton.className = "selected";
     asButton.className = "";
     var verse = "Di";
@@ -164,6 +182,23 @@ filterSelect.addEventListener('change', function (event) {
     const rows = table.querySelectorAll('tr');
     var option = event.target.value;
 
+    if (option == "") {
+        //All destinations
+        rows.forEach((row, idx) => {
+            row.style.display = '';
+            const cells = row.querySelectorAll('td, th');
+
+            cells.forEach((cell, jdx) => {
+                cell.style.display = "";
+            })
+            if (idx % 2 == 0) {
+                row.className = "even";
+            } else {
+                row.className = "";
+            }
+        });
+        renderCount(ths.length - invalidCols.length - 1);
+    };
     //Check what matches the filter in the first row
     const ths = document.querySelectorAll('#table-container table thead th')
     var invalidCols = []
