@@ -11,8 +11,9 @@ async function getApiUrl() {
         pendingReq = (async () => {
             try {
                 const res = await fetch(API_ENDPOINT);
+                if (!res.ok) throw new Error(`Registro API: HTTP ${res.status}`);
                 const cfg = await res.json();
-                if (cfg.status !== "ok") return null;
+                if (cfg?.status !== "ok" || !cfg.url) throw new Error("API non disponibile.");
                 apiUrl = cfg.url;
                 return apiUrl;
             } finally {
@@ -32,97 +33,86 @@ const shapeID = params.get('shapeId');
 const codiceSpan = document.getElementById('codice-span');
 const destSpan = document.getElementById('destinazione-span');
 const mapContainer = document.getElementById('map-container');
+const tableContainer = document.getElementById('tabella-container');
 
-//Displays shape id
 codiceSpan.textContent = shapeID;
 
-function caricadati() {
-    getApiUrl().then(url => {
-        const urlBackend = `${url}/routestops/${basin}/${shapeID}`;
-        fetch(urlBackend)
-            .then(response => {
-                if (!response.ok) throw new Error("Errore di risposta nel caricamento dei dati, probabilmente il server API è offline.");
-                return response.json();
-            })
-            .then(data => {
-                item = data;
-                //Mappa
-                if (item != null) {
-                    const mapIFR = document.createElement('iframe');
-                    mapIFR.src = "/romagna/start/servizi/mappa/index.html?mode=shapes&basin=" + basin + "&shapeId=" + shapeID;
-                    mapIFR.height = "600px";
-                    mapContainer.appendChild(mapIFR);
-
-                    //Bottone fullscreen
-                    const fullscreenA = document.createElement('a');
-
-                    fullscreenA.href = "/romagna/start/servizi/mappa/index.html?mode=shapes&basin=" + basin + "&shapeId=" + shapeID;
-                    fullscreenA.textContent = "Espandi a tutto schermo";
-
-                    mapContainer.appendChild(fullscreenA);
-                }
-
-                const container = document.getElementById('tabella-container');
-                container.innerHTML = '';
-                // Creo tabella
-                const table = document.createElement('table');
-
-                // Intestazione
-                const thead = document.createElement('thead');
-                thead.innerHTML = `
-                    <tr>
-                        <th class="linea" style="text-align:center;">Nome:</th>
-                        <th class="linea" style="text-align:center;">Codice:</th>
-                    </tr>
-                `;
-                table.appendChild(thead);
-
-                // Corpo tabella
-                const tbody = document.createElement('tbody');
-                data.forEach((item, idx) => {
-                    const element = item;
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <tr>
-                            <td class="uguale cursor-pointer" onclick="window.location.href='/romagna/start/servizi/fermate/fermata.html?code=${item.stop_code}&basin=${basin}'">${item.stop_name}</td>
-                            <td class="uguale cursor-pointer" onclick="window.location.href='/romagna/start/servizi/fermate/fermata.html?code=${item.stop_code}&basin=${basin}'">${item.stop_code}</td>
-                        </tr>
-                    `;
-                    if (idx % 2 != 0) {
-                        tr.className = "even"
-                    }
-                    tbody.appendChild(tr);
-
-                });
-                //Sets destination (last stop)
-                fetch(url + "/shapeslist/" + basin + "/" + routeID)
-                    .then(response => {
-                        if (!response.ok) throw new Error("Errore di risposta nel caricamento dei dati, probabilmente il server API è offline.");
-                        return response.json();
-                    })
-                    .then(data => {
-                        data.forEach(element => {
-                            if (element.shape_id == shapeID) {
-                                destSpan.innerHTML = "<strong>" + element.line + "</strong>" + " - " + "<strong>" + element.destination + "</strong>";
-                            }
-                        })
-                    })
-                    .catch(err => {
-                        console.error('Errore nel caricamento dati:', err);
-                        document.getElementById('tabella-container').textContent = "Errore nella sintassi dei dati ricevuti.";
-                    });
-                table.appendChild(tbody);
-                container.appendChild(table);
-            })
-            .catch(err => {
-                if (item == null) {
-                    document.getElementById('tabella-container').textContent = "Percorso non trovato.";
-                } else {
-                    console.error('Errore nel caricamento dati:', err);
-                    document.getElementById('tabella-container').textContent = "Errore nella sintassi dei dati ricevuti.";
-                }
-            });
-    })
+async function loadRouteLabel(url, basinPath) {
+    try {
+        const response = await fetch(`${url}/shapeslist/${basinPath}/${encodeURIComponent(routeID)}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const shapes = await response.json();
+        const shape = shapes?.find(item => String(item.shape_id) === shapeID);
+        if (!shape) return;
+        const line = document.createElement('strong');
+        line.textContent = shape.line;
+        const destination = document.createElement('strong');
+        destination.textContent = shape.destination;
+        destSpan.replaceChildren(line, ' - ', destination);
+    } catch (error) {
+        console.error('Errore nel caricamento della destinazione:', error);
+    }
 }
 
-caricadati();
+async function loadRoute() {
+    if (!basin || !shapeID) {
+        tableContainer.textContent = 'Seleziona un bacino e un percorso.';
+        return;
+    }
+    try {
+        const url = await getApiUrl();
+        const basinPath = encodeURIComponent(basin);
+        const response = await fetch(`${url}/routestops/${basinPath}/${encodeURIComponent(shapeID)}`);
+        if (!response.ok && response.status !== 404) throw new Error(`HTTP ${response.status}`);
+        const stops = response.ok ? await response.json() : null;
+        if (!stops?.length) {
+            tableContainer.textContent = 'Percorso non trovato.';
+            return;
+        }
+
+        const query = new URLSearchParams({ mode: 'shapes', basin, shapeId: shapeID });
+        const mapUrl = `/romagna/start/servizi/mappa/index.html?${query}`;
+        const mapFrame = document.createElement('iframe');
+        mapFrame.src = mapUrl;
+        mapFrame.height = '600';
+        mapFrame.title = 'Mappa del percorso';
+        const fullscreenLink = document.createElement('a');
+        fullscreenLink.href = mapUrl;
+        fullscreenLink.textContent = 'Espandi a tutto schermo';
+        mapContainer.replaceChildren(mapFrame, fullscreenLink);
+
+        const table = document.createElement('table');
+        table.createTHead().innerHTML = `
+            <tr>
+                <th scope="col" class="linea" style="text-align:center;">Nome:</th>
+                <th scope="col" class="linea" style="text-align:center;">Codice:</th>
+            </tr>`;
+        const tbody = table.createTBody();
+        stops.forEach((stop, index) => {
+            const row = tbody.insertRow();
+            if (index % 2 !== 0) row.className = 'even';
+            const hasCode = stop.stop_code != null && stop.stop_code !== '';
+            const stopQuery = new URLSearchParams({ code: stop.stop_code, basin });
+            for (const value of [stop.stop_name, stop.stop_code]) {
+                const cell = row.insertCell();
+                cell.className = 'uguale';
+                if (!hasCode || value == null || value === '') {
+                    cell.textContent = value ?? '';
+                    continue;
+                }
+                const link = document.createElement('a');
+                link.href = `/romagna/start/servizi/fermate/fermata.html?${stopQuery}`;
+                link.className = 'bianco';
+                link.textContent = value;
+                cell.appendChild(link);
+            }
+        });
+        tableContainer.replaceChildren(table);
+        if (routeID) loadRouteLabel(url, basinPath);
+    } catch (error) {
+        console.error('Errore nel caricamento del percorso:', error);
+        tableContainer.textContent = 'Impossibile caricare il percorso.';
+    }
+}
+
+loadRoute();

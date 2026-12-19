@@ -1,4 +1,3 @@
-// Non usare var: usare let/const. Per i link nelle tabelle usare <a href>, mai onclick sulle celle.
 const API_ENDPOINT = "https://ertpl-ha.cfw.serverissimo.com/start";
 
 //Stores url to avoid multiple requests
@@ -12,8 +11,9 @@ async function getApiUrl() {
         pendingReq = (async () => {
             try {
                 const res = await fetch(API_ENDPOINT);
+                if (!res.ok) throw new Error(`Registro API: HTTP ${res.status}`);
                 const cfg = await res.json();
-                if (cfg.status !== "ok") return null;
+                if (cfg?.status !== "ok" || !cfg.url) throw new Error("API non disponibile.");
                 apiUrl = cfg.url;
                 return apiUrl;
             } finally {
@@ -27,115 +27,65 @@ async function getApiUrl() {
 
 
 const basinSelect = document.getElementById('basin-select');
-const messageP = document.getElementById('message-p');
-
+const message = document.getElementById('message-p');
 const routesContainer = document.getElementById('routes-container');
-const uTextContainer = document.getElementById('urbano-text-container');
-const subTextContainer = document.getElementById('sub-text-container');
-const extraTextContainer = document.getElementById('extra-text-container');
-const schTextContainer = document.getElementById('scuola-text-container');
-const shuttleTextContainer = document.getElementById('navette-text-container');
-const uContainer = document.getElementById('urbano-container');
-const subContainer = document.getElementById('sub-container');
-const extraContainer = document.getElementById('extra-container');
-const schContainer = document.getElementById('scuola-container');
-const shuttleContainer = document.getElementById('navette-container');
+const sections = {
+    urban: 'urbano',
+    suburban: 'sub',
+    exurban: 'extra',
+    school: 'scuola',
+    shuttle: 'navette'
+};
+let activeRequest;
 
-let selectedBasin;
+async function loadRoutes() {
+    activeRequest?.abort();
+    activeRequest = new AbortController();
+    const { signal } = activeRequest;
+    const basin = basinSelect.value;
+    routesContainer.style.display = 'none';
+    message.style.display = '';
+    message.textContent = 'Caricamento in corso...';
 
-basinSelect.addEventListener('change', (event) => {
-    selectedBasin = event.target.value;
-    loadRoutes();
-})
+    try {
+        const url = await getApiUrl();
+        if (signal.aborted) return;
+        const response = await fetch(`${url}/static/routes/${encodeURIComponent(basin)}`, { signal });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (signal.aborted) return;
 
-//Controlla che non sia già stato autocompletato dal browser (es. freccia indietro)
-if (basinSelect.value != "") {
-    selectedBasin = basinSelect.value;
-    loadRoutes();
-}
-
-//Elenco linee
-function loadRoutes() {
-    messageP.style.display = '';
-    messageP.textContent = 'Caricamento in corso...';
-    getApiUrl().then(url => {
-        fetch(url + "/static/routes/" + selectedBasin)
-            .then(response => {
-                if (!response.ok) throw new Error("Errore nel caricamento dei dati.");
-                return response.json();
-            })
-            .then(data => {
-                routesContainer.style.display = '';
-                //Urbano
-                if (data.urban) {
-                    uContainer.innerHTML = '';
-                    uTextContainer.style.display = '';
-                    data.urban.forEach(element => {
-                        appendRoute(element, uContainer)
-                    });
-                } else {
-                    uTextContainer.style.display = 'none';
-                }
-                //Suburbano
-                if (data.suburban) {
-                    subContainer.innerHTML = '';
-                    subTextContainer.style.display = '';
-                    data.suburban.forEach(element => {
-                        appendRoute(element, subContainer)
-                    });
-                } else {
-                    subTextContainer.style.display = 'none';
-                }
-                //Extraurbano
-                if (data.exurban) {
-                    extraContainer.innerHTML = '';
-                    extraTextContainer.style.display = '';
-                    data.exurban.forEach(element => {
-                        appendRoute(element, extraContainer)
-                    });
-                } else {
-                    extraTextContainer.style.display = 'none';
-                }
-                //Scolastico
-                if (data.school) {
-                    schContainer.innerHTML = '';
-                    schTextContainer.style.display = '';
-                    data.school.forEach(element => {
-                        appendRoute(element, schContainer)
-                    });
-                } else {
-                    schTextContainer.style.display = 'none';
-                }
-                //Navetta
-                if (data.shuttle) {
-                    shuttleContainer.innerHTML = '';
-                    shuttleTextContainer.style.display = '';
-                    data.shuttle.forEach(element => {
-                        appendRoute(element, shuttleContainer)
-                    });
-                } else {
-                    shuttleTextContainer.style.display = 'none';
-                }
-                messageP.innerHTML = '';
-                messageP.style.display = 'none';
-            })
-            .catch(error => console.error('Errore nel caricamento dei dati:', error));
-    })
-}
-
-function appendRoute(element, container) {
-    const result = document.createElement('a');
-    result.setAttribute("class", "bianco");
-    result.setAttribute("href", "listapercorsi.html?basin=" + selectedBasin + "&routeId=" + element.route_id);
-    if (element.disp_line) {
-        result.innerHTML = `
-            <div class="search-result"><h3>${element.disp_line}</h3>
-        `;
-    } else {
-        result.innerHTML = `
-            <div class="search-result"><h3>${element.route_id}</h3>
-        `;
+        let hasRoutes = false;
+        for (const [category, section] of Object.entries(sections)) {
+            const routes = data?.[category] ?? [];
+            document.getElementById(`${section}-text-container`).style.display = routes.length ? '' : 'none';
+            const container = document.getElementById(`${section}-container`);
+            container.replaceChildren(...routes.map(route => routeLink(basin, route)));
+            hasRoutes ||= routes.length > 0;
+        }
+        routesContainer.style.display = hasRoutes ? '' : 'none';
+        message.textContent = hasRoutes ? '' : 'Nessuna linea disponibile.';
+        message.style.display = hasRoutes ? 'none' : '';
+    } catch (error) {
+        if (signal.aborted) return;
+        console.error('Errore nel caricamento delle linee:', error);
+        message.textContent = 'Impossibile caricare le linee.';
     }
-    
-    container.appendChild(result);
 }
+
+function routeLink(basin, route) {
+    const query = new URLSearchParams({ basin, routeId: route.route_id });
+    const link = document.createElement('a');
+    link.className = 'bianco';
+    link.href = `listapercorsi.html?${query}`;
+    const card = document.createElement('div');
+    card.className = 'search-result';
+    const title = document.createElement('h3');
+    title.textContent = route.disp_line || route.route_id;
+    card.appendChild(title);
+    link.appendChild(card);
+    return link;
+}
+
+basinSelect.addEventListener('change', loadRoutes);
+if (basinSelect.value) loadRoutes();

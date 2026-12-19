@@ -11,8 +11,9 @@ async function getApiUrl() {
         pendingReq = (async () => {
             try {
                 const res = await fetch(API_ENDPOINT);
+                if (!res.ok) throw new Error(`Registro API: HTTP ${res.status}`);
                 const cfg = await res.json();
-                if (cfg.status !== "ok") return null;
+                if (cfg?.status !== "ok" || !cfg.url) throw new Error("API non disponibile.");
                 apiUrl = cfg.url;
                 return apiUrl;
             } finally {
@@ -26,110 +27,101 @@ async function getApiUrl() {
 
 
 const params = new URLSearchParams(window.location.search);
-const id = params.get('tripId');
+const tripId = params.get('tripId');
+const basin = params.get('basin') || tripId?.match(/^(RA|FC|RN)/)?.[0];
 const codiceSpan = document.getElementById('codice-span');
 const ritSpan = document.getElementById('ritardo-span');
+const container = document.getElementById('tabella-container');
 
-//SSE
-let backend = null;
+let backend;
+let loading = false;
+let refreshPending = false;
+
+codiceSpan.textContent = tripId;
+
 function connectBackend(url) {
-    if (typeof EventSource === 'undefined') return;
-    const eventsUrl = url + '/events';
-    if (backend?.url === eventsUrl) return;
-    backend?.close();
-    backend = new EventSource(eventsUrl);
-    backend.addEventListener('vehicle_positions', caricadati);
+    if (typeof EventSource === 'undefined' || backend) return;
+    backend = new EventSource(url + '/events');
+    backend.addEventListener('trip_updates', loadNextStops);
 }
 
-//Displays trip id
-codiceSpan.innerHTML = id;
+function renderNextStops(stops, delay) {
+    ritSpan.textContent = delay == null ? '—' : delay > 0 ? `+${delay}` : delay;
+    ritSpan.style.color = delay == null ? '' : delay > 0 ? 'rgba(255, 50, 50, 1)' : 'green';
 
-function caricadati() {
-    getApiUrl().then(url => {
-        connectBackend(url)
-        const urlBackend = `${url}/nextstops/${id}`;
-        fetch(urlBackend)
-            .then(response => {
-                if (!response.ok) throw new Error("Errore di risposta nel caricamento dei dati, probabilmente il server API è offline.");
-                return response.json();
-            })
-            .then(data => {
-                const container = document.getElementById('tabella-container');
-                container.innerHTML = '';
-
-                if (data.stops == null) {
-                    throw new Error("NO_ARRIVAL_DATA");
-                }
-
-                //Testo ritardo
-                if (data.delay > 0) {
-                    ritSpan.setAttribute("style", "color:rgba(255, 50, 50, 1);")
-                    ritSpan.innerHTML = "+" + data.delay;
-                } else {
-                    ritSpan.setAttribute("style", "color:green;")
-                    ritSpan.innerHTML = data.delay;
-                }
-                data.stops.forEach(element => {
-                    // Creo tabella
-                    const table = document.createElement('table');
-
-                    // Intestazione
-                    const thead = document.createElement('thead');
-                    thead.innerHTML = `
-                        <tr>
-                            <th style="text-align:center;" colspan="2"><a href="/romagna/start/servizi/fermate/fermata.html?code=${element.stop_code}" class="bianco">${element.stop_name}</a></th>
-                        </tr>
-                    `;
-                    table.appendChild(thead);
-                    // Corpo tabella
-                    const tbody = document.createElement('tbody');
-                    var tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <tr>
-                            <td class="uguale">Orario previsto:</td>
-                            <td class="uguale">${element.planned_arrival}</td>
-                        </tr>
-                    `;
-                    tbody.appendChild(tr);
-                    var tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <tr>
-                            <td class="uguale">Orario in tempo reale:</td>
-                            <td class="uguale">${element.arrival_time}</td>
-                        </tr>
-                    `;
-                    tr.className = "even";
-                    tbody.appendChild(tr);
-                    var tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <tr>
-                            <td class="uguale">Codice fermata:</td>
-                            <td class="uguale">${element.stop_code}</td>
-                        </tr>
-                    `;
-                    tbody.appendChild(tr);
-                    var tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <tr>
-                            <td class="uguale">Ritardo:</td>
-                            <td class="uguale">${element.delay}</td>
-                        </tr>
-                    `;
-                    tr.className = "even";
-                    tbody.appendChild(tr);
-                    table.appendChild(tbody);
-                    container.appendChild(table);
-                });
-            })
-            .catch(err => {
-                if (err.message != "NO_ARRIVAL_DATA") {
-                    console.error('Errore nel caricamento dati:', err);
-                    document.getElementById('tabella-container').textContent = "Errore nella sintassi dei dati ricevuti.";
-                } else {
-                    document.getElementById('tabella-container').textContent = "Nessun dato disponibile per questa corsa.";
-                }
-            });
-    })
+    const tables = document.createDocumentFragment();
+    for (const stop of stops) {
+        const table = document.createElement('table');
+        const header = document.createElement('th');
+        header.colSpan = 2;
+        header.style.textAlign = 'center';
+        const stopBasin = stop.basin || basin;
+        if (stopBasin && stop.stop_code != null && stop.stop_code !== '') {
+            const query = new URLSearchParams({ code: stop.stop_code, basin: stopBasin });
+            const link = document.createElement('a');
+            link.href = `/romagna/start/servizi/fermate/fermata.html?${query}`;
+            link.className = 'bianco';
+            link.textContent = stop.stop_name || stop.stop_code;
+            header.appendChild(link);
+        } else {
+            header.textContent = stop.stop_name ?? 'Fermata';
+        }
+        table.createTHead().insertRow().appendChild(header);
+        const body = table.createTBody();
+        const fields = [
+            ['Orario previsto:', stop.planned_arrival],
+            ['Orario in tempo reale:', stop.arrival_time],
+            ['Codice fermata:', stop.stop_code],
+            ['Ritardo:', stop.delay]
+        ];
+        fields.forEach(([label, value], index) => {
+            const row = body.insertRow();
+            if (index % 2 !== 0) row.className = 'even';
+            const labelCell = row.insertCell();
+            labelCell.className = 'uguale';
+            labelCell.textContent = label;
+            const valueCell = row.insertCell();
+            valueCell.className = 'uguale';
+            valueCell.textContent = value ?? '—';
+        });
+        tables.appendChild(table);
+    }
+    container.replaceChildren(tables);
+    if (!stops.length) container.textContent = 'Nessun dato disponibile per questa corsa.';
 }
 
-caricadati();
+async function loadNextStops() {
+    if (loading) {
+        refreshPending = true;
+        return;
+    }
+    loading = true;
+    try {
+        const url = await getApiUrl();
+        connectBackend(url);
+        const response = await fetch(`${url}/nextstops/${encodeURIComponent(tripId)}`, { cache: 'no-store' });
+        if (!response.ok && response.status !== 404) throw new Error(`HTTP ${response.status}`);
+        const data = response.ok ? await response.json() : null;
+        const stops = data?.stops ?? [];
+        const delay = stops.length ? (data.delay ?? stops[0]?.delay) : null;
+        renderNextStops(stops, delay);
+    } catch (error) {
+        console.error('Errore nel caricamento delle prossime fermate:', error);
+        ritSpan.textContent = '—';
+        ritSpan.style.color = '';
+        container.textContent = 'Impossibile caricare le prossime fermate.';
+    } finally {
+        loading = false;
+        if (refreshPending) {
+            refreshPending = false;
+            loadNextStops();
+        }
+    }
+}
+
+if (tripId) {
+    loadNextStops();
+} else {
+    ritSpan.textContent = '—';
+    container.textContent = 'Seleziona una corsa.';
+}
